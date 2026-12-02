@@ -47,6 +47,7 @@ class TransactionController extends Controller
             $transactions = $transactionsOf($tab === 'active' ? 'Active' : 'Completed')
                 ->with([
                     'itemReturn',
+                    'reviews',
                     'sharingRequest.requester:id,name',
                     'sharingRequest.itemListing.owner:id,name',
                     'sharingRequest.itemListing.photos' => $photos,
@@ -70,6 +71,7 @@ class TransactionController extends Controller
     {
         $transaction->load([
             'itemReturn',
+            'reviews',
             'sharingRequest.requester:id,name',
             'sharingRequest.itemListing.owner:id,name',
             'sharingRequest.itemListing.category',

@@ -106,6 +106,21 @@
 
                 <x-status-badge :status="$t->status" />
 
+                @if ($t->status === 'Completed')
+                    @php
+                        $reviewed = $t->reviews->where('author_id', auth()->id())->pluck('review_type')->all();
+                        $reviewable = $isBorrower ? ['item', 'user'] : ['user'];
+                        $canReview = count(array_diff($reviewable, $reviewed)) > 0;
+                    @endphp
+                    @if ($canReview)
+                        <a href="{{ route('reviews.create', $t) }}"
+                            class="text-sm rounded-lg bg-blue-600 text-white px-3 py-1 hover:bg-blue-700">Rate &amp;
+                            Review</a>
+                    @else
+                        <span class="text-xs text-slate-500">Reviewed</span>
+                    @endif
+                @endif
+
                 <a href="{{ route('transactions.show', $t) }}"
                     class="text-sm rounded-lg border px-3 py-1 hover:bg-slate-50">Open</a>
             </div>

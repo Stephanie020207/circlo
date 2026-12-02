@@ -77,6 +77,16 @@
                         on {{ $transaction->completed_at->format('j M Y') }}
                     @endif.
                 </p>
+                @php
+                    $reviewed = $transaction->reviews->where('author_id', auth()->id())->pluck('review_type')->all();
+                    $reviewable = $isBorrower ? ['item', 'user'] : ['user'];
+                @endphp
+                @if (count(array_diff($reviewable, $reviewed)) > 0)
+                    <a href="{{ route('reviews.create', $transaction) }}" class="block mt-4"><x-button
+                            class="w-full">Rate &amp; Review</x-button></a>
+                @else
+                    <p class="text-sm text-slate-500 mt-3">You have reviewed this transaction.</p>
+                @endif
             @elseif ($transaction->itemReturn)
                 @if ($isOwner)
                     <p class="text-sm text-slate-600 mb-3">The borrower marked this item as returned. Check the item,

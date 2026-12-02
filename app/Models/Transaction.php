@@ -19,6 +19,11 @@ class Transaction extends Model
         return $this->belongsTo(SharingRequest::class);
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
     public function itemReturn()
     {
         return $this->hasOne(ItemReturn::class);

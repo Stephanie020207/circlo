@@ -10,6 +10,7 @@ use App\Http\Controllers\SharingRequestController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ItemReturnController;
+use App\Http\Controllers\ReviewController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -40,6 +41,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/my-transactions/{transaction}/return', [ItemReturnController::class, 'store'])->name('returns.store');
     Route::get('/my-transactions/{transaction}/return', [ItemReturnController::class, 'show'])->name('returns.show');
     Route::post('/my-transactions/{transaction}/return/confirm', [ItemReturnController::class, 'confirm'])->name('returns.confirm');
+    Route::get('/my-transactions/{transaction}/review', [ReviewController::class, 'create'])->name('reviews.create');
+    Route::post('/my-transactions/{transaction}/review', [ReviewController::class, 'store'])->name('reviews.store');
     Route::get('/requests', [SharingRequestController::class, 'index'])->name('requests.index');
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
