@@ -18,4 +18,9 @@ class Transaction extends Model
     {
         return $this->belongsTo(SharingRequest::class);
     }
+
+    public function itemReturn()
+    {
+        return $this->hasOne(ItemReturn::class);
+    }
 }

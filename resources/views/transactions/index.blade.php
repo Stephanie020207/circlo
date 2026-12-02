@@ -98,7 +98,16 @@
                     </p>
                 </div>
 
+                @if ($t->status === 'Active' && $t->itemReturn && $t->itemReturn->status === 'Awaiting Confirmation')
+                    <span class="text-xs rounded-full bg-amber-100 text-amber-800 px-3 py-1 shrink-0">
+                        {{ $isBorrower ? 'Waiting for owner' : 'Return to confirm' }}
+                    </span>
+                @endif
+
                 <x-status-badge :status="$t->status" />
+
+                <a href="{{ route('transactions.show', $t) }}"
+                    class="text-sm rounded-lg border px-3 py-1 hover:bg-slate-50">Open</a>
             </div>
         @empty
             <div class="bg-white rounded-xl shadow p-8 text-center text-slate-500">

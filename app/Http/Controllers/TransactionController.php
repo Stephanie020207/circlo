@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\SharingRequest;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class TransactionController extends Controller
 {
@@ -45,6 +46,7 @@ class TransactionController extends Controller
         } else {
             $transactions = $transactionsOf($tab === 'active' ? 'Active' : 'Completed')
                 ->with([
+                    'itemReturn',
                     'sharingRequest.requester:id,name',
                     'sharingRequest.itemListing.owner:id,name',
                     'sharingRequest.itemListing.photos' => $photos,
@@ -61,5 +63,29 @@ class TransactionController extends Controller
             ->get();
 
         return view('transactions.index', compact('tab', 'counts', 'requests', 'transactions', 'incoming'));
+    }
+
+    // UI-14 Active Transaction / transaction detail (borrower or owner)
+    public function show(Transaction $transaction)
+    {
+        $transaction->load([
+            'itemReturn',
+            'sharingRequest.requester:id,name',
+            'sharingRequest.itemListing.owner:id,name',
+            'sharingRequest.itemListing.category',
+            'sharingRequest.itemListing.photos' => fn ($p) => $p->select('id', 'item_listing_id')->orderBy('id'),
+        ]);
+
+        $sr = $transaction->sharingRequest;
+        $listing = $sr->itemListing;
+        $uid = (int) auth()->id();
+        $isBorrower = (int) $sr->requester_id === $uid;
+        $isOwner = (int) $listing->owner_id === $uid;
+        abort_unless($isBorrower || $isOwner, 403);
+
+        // positive = days left, negative = days overdue
+        $daysLeft = (int) Carbon::today()->diffInDays($transaction->end_date, false);
+
+        return view('transactions.show', compact('transaction', 'sr', 'listing', 'isBorrower', 'isOwner', 'daysLeft'));
     }
 }
