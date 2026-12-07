@@ -13,19 +13,45 @@
         <aside class="w-60 bg-slate-900 text-white flex flex-col p-4">
             <div class="text-2xl font-bold mb-8">CIRCLO</div>
             @php
-                $links = [
-                    'Home' => '/home',
-                    'Explore' => '/explore',
-                    'My Transactions' => '/my-transactions',
-                    'Incoming Requests' => '/requests',
-                    'My Items' => '/my-items',
-                ];
+                $isAdmin = \App\Support\Roles::isAdmin(auth()->user());
+                $links = $isAdmin
+                    ? [
+                        'Dashboard' => '/admin',
+                        'Accounts' => '/admin/accounts',
+                        'Listings' => '/admin/listings',
+                        'Categories' => '/admin/categories',
+                        'Transactions' => '/admin/transactions',
+                    ]
+                    : [
+                        'Home' => '/home',
+                        'Explore' => '/explore',
+                        'My Transactions' => '/my-transactions',
+                        'Incoming Requests' => '/requests',
+                        'My Items' => '/my-items',
+                    ];
+
+                // red badge on "Incoming Requests": pending requests on the user's own items
+                $badges = [];
+                if (!$isAdmin) {
+                    $badges['/requests'] = \App\Models\SharingRequest::where('status', 'Pending')
+                        ->whereHas('itemListing', fn($l) => $l->where('owner_id', auth()->id()))
+                        ->count();
+                }
             @endphp
             <nav class="flex flex-col gap-1">
                 @foreach ($links as $label => $path)
+                    @php
+                        $active = $path === '/admin' ? request()->is('admin') : request()->is(ltrim($path, '/') . '*');
+                        $badge = $badges[$path] ?? 0;
+                    @endphp
                     <a href="{{ url($path) }}"
-                        class="px-3 py-2 rounded-lg {{ request()->is(ltrim($path, '/') . '*') ? 'bg-blue-600' : 'hover:bg-slate-800' }}">
-                        {{ $label }}
+                        class="flex items-center justify-between px-3 py-2 rounded-lg {{ $active ? 'bg-blue-600' : 'hover:bg-slate-800' }}">
+                        <span>{{ $label }}</span>
+                        @if ($badge > 0)
+                            <span
+                                class="min-w-5 rounded-full bg-red-500 px-1.5 text-center text-xs font-semibold leading-5 text-white"
+                                title="{{ $badge }} pending {{ Str::plural('request', $badge) }}">{{ $badge > 99 ? '99+' : $badge }}</span>
+                        @endif
                     </a>
                 @endforeach
             </nav>

@@ -7,6 +7,11 @@
         'Cancelled' => 'bg-slate-200 text-slate-600',
         'Active' => 'bg-blue-100 text-blue-800',
         'Completed' => 'bg-green-100 text-green-800',
+        'Suspended' => 'bg-amber-100 text-amber-800',
+        'Removed' => 'bg-red-100 text-red-700',
+        'Published' => 'bg-green-100 text-green-800',
+        'Available' => 'bg-green-100 text-green-800',
+        'Booked' => 'bg-amber-100 text-amber-800',
     ];
 @endphp
 <span

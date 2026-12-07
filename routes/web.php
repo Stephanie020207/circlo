@@ -11,6 +11,12 @@ use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ItemReturnController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Middleware\EnsureAdmin;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminAccountController;
+use App\Http\Controllers\Admin\AdminListingController;
+use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminTransactionController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -47,4 +53,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+});
+Route::middleware(['auth', EnsureAdmin::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/accounts', [AdminAccountController::class, 'index'])->name('accounts.index');
+    Route::post('/accounts/{user}/suspend', [AdminAccountController::class, 'suspend'])->name('accounts.suspend');
+    Route::post('/accounts/{user}/remove', [AdminAccountController::class, 'remove'])->name('accounts.remove');
+    Route::get('/listings', [AdminListingController::class, 'index'])->name('listings.index');
+    Route::post('/listings/{listing}/remove', [AdminListingController::class, 'remove'])->name('listings.remove');
+    Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+    Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+    Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+    Route::get('/transactions', [AdminTransactionController::class, 'index'])->name('transactions.index');
+    Route::get('/transactions/{transaction}', [AdminTransactionController::class, 'show'])->name('transactions.show');
 });
