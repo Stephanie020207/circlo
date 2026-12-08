@@ -1,6 +1,6 @@
 <x-layouts.app title="Request Detail - Circlo">
-    <a href="{{ route('transactions.index') }}" class="text-sm text-slate-500 hover:text-slate-800">&larr; Back to My
-        Transactions</a>
+    <a href="{{ route('requests.index') }}" class="text-sm text-slate-500 hover:text-slate-800">&larr; Back to Incoming
+        Requests</a>
 
     <div class="flex items-center gap-3 mt-2 mb-6">
         <h1 class="text-2xl font-bold">Request Detail</h1>
@@ -84,5 +84,39 @@
                 <p class="text-sm text-slate-600">The requester cancelled this request.</p>
             @endif
         </div>
+    </div>
+    <x-user-reviews :user="$req->requester" title="Borrower history" />
+
+    @php
+        $blocked = \App\Models\BorrowerBlacklist::where('owner_id', auth()->id())
+            ->where('blocked_user_id', $req->requester_id)
+            ->exists();
+    @endphp
+    <div class="mt-6 w-full max-w-5xl bg-white rounded-xl shadow p-5">
+        <h2 class="font-semibold mb-1">Blacklist</h2>
+        @if ($blocked)
+            <p class="text-sm text-slate-600 mb-3">You blacklisted {{ $req->requester->name }}. They cannot send new
+                requests for your items.</p>
+            <form method="POST" action="{{ route('blacklist.destroy', $req->requester_id) }}">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="text-sm rounded-lg px-3 py-2 border hover:bg-slate-50">Remove from
+                    blacklist</button>
+            </form>
+        @else
+            <p class="text-sm text-slate-600 mb-3">
+                Blacklisting stops {{ $req->requester->name }} from requesting your items. Their pending requests to
+                you are rejected.
+                Only you can see your blacklist.
+            </p>
+            <form method="POST" action="{{ route('blacklist.store', $req->requester_id) }}"
+                onsubmit="return confirm(@js('Blacklist ' . $req->requester->name . '?'))">
+                @csrf
+                <x-input label="Reason (optional)" name="reason" />
+                <button type="submit"
+                    class="text-sm rounded-lg px-3 py-2 bg-red-100 text-red-700 hover:bg-red-200">Blacklist
+                    borrower</button>
+            </form>
+        @endif
     </div>
 </x-layouts.app>

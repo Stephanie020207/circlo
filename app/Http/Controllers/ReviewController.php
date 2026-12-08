@@ -49,6 +49,7 @@ class ReviewController extends Controller
             'item_condition_rating' => 'nullable|integer|between:1,5',
             'communication_rating' => 'nullable|integer|between:1,5',
             'punctuality_rating' => 'nullable|integer|between:1,5',
+            'returned_condition_rating' => 'nullable|integer|between:1,5',
         ], [
             'type.required' => 'Please choose what you want to review.',
             'type.in' => 'You cannot write this kind of review for this transaction.',
@@ -81,6 +82,11 @@ class ReviewController extends Controller
             $review->reviewed_account_id = $other->id;
             $review->communication_rating = $data['communication_rating'] ?? null;
             $review->punctuality_rating = $data['punctuality_rating'] ?? null;
+
+            // only the lender rates the condition of the item when it came back
+            if (! $isBorrower) {
+                $review->returned_condition_rating = $data['returned_condition_rating'] ?? null;
+            }
         }
 
         try {

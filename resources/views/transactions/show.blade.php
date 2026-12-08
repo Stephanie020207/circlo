@@ -108,4 +108,33 @@
             @endif
         </div>
     </div>
+    @if ($isOwner)
+        @php
+            $blocked = \App\Models\BorrowerBlacklist::where('owner_id', auth()->id())
+                ->where('blocked_user_id', $sr->requester_id)
+                ->exists();
+        @endphp
+        <div class="mt-6 max-w-5xl bg-white rounded-xl shadow p-5 text-sm">
+            @if ($blocked)
+                <p class="text-slate-600 mb-3">You blacklisted {{ $sr->requester->name }}.</p>
+                <form method="POST" action="{{ route('blacklist.destroy', $sr->requester_id) }}">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="rounded-lg px-3 py-2 border hover:bg-slate-50">Remove from
+                        blacklist</button>
+                </form>
+            @else
+                <p class="text-slate-600 mb-3">Had a bad experience? Blacklist {{ $sr->requester->name }} so they
+                    cannot request your items again.</p>
+                <form method="POST" action="{{ route('blacklist.store', $sr->requester_id) }}"
+                    onsubmit="return confirm(@js('Blacklist ' . $sr->requester->name . '?'))">
+                    @csrf
+                    <x-input label="Reason (optional)" name="reason" />
+                    <button type="submit"
+                        class="rounded-lg px-3 py-2 bg-red-100 text-red-700 hover:bg-red-200">Blacklist
+                        borrower</button>
+                </form>
+            @endif
+        </div>
+    @endif
 </x-layouts.app>

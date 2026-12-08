@@ -1,5 +1,8 @@
 <x-layouts.app title="Incoming Requests - Circlo">
-    <h1 class="text-2xl font-bold">Incoming Requests</h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-2xl font-bold">Incoming Requests</h1>
+        <a href="{{ route('blacklist.index') }}" class="text-sm text-blue-600 hover:underline">Blocked borrowers</a>
+    </div>
     <p class="text-slate-500 mb-4">Requests from other students for the items you offer. Accept or reject them here.</p>
 
     @forelse ($requests as $r)

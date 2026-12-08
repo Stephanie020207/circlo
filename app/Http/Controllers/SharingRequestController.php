@@ -189,6 +189,9 @@ class SharingRequestController extends Controller
         if ((int) $listing->owner_id === (int) auth()->id()) {
             return 'You cannot request your own item.';
         }
+        if (\App\Models\BorrowerBlacklist::where('owner_id', $listing->owner_id)->where('blocked_user_id', auth()->id())->exists()) {
+            return 'This owner is not accepting requests from you.';
+        }
         if ($listing->availability === 'Booked') {
             return 'This item is currently borrowed.';
         }

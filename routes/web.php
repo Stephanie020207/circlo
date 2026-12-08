@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\AdminAccountController;
 use App\Http\Controllers\Admin\AdminListingController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminTransactionController;
+use App\Http\Controllers\BlacklistController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -53,6 +54,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/blacklist', [BlacklistController::class, 'index'])->name('blacklist.index');
+    Route::post('/blacklist/{user}', [BlacklistController::class, 'store'])->name('blacklist.store');
+    Route::delete('/blacklist/{user}', [BlacklistController::class, 'destroy'])->name('blacklist.destroy');
 });
 Route::middleware(['auth', EnsureAdmin::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
