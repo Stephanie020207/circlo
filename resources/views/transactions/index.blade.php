@@ -10,7 +10,8 @@
                 class="mt-6 flex flex-col gap-3 rounded-[10px] border border-[#cbd6ff] bg-[#edf1ff] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <p class="flex items-center gap-2 text-sm text-[#0e1a4a]">
                     <x-icon name="inbox" class="size-5 text-[#2146d0]" />
-                    <span><strong>{{ $incomingCount }} {{ \Illuminate\Support\Str::plural('request', $incomingCount) }}</strong>
+                    <span><strong>{{ $incomingCount }}
+                            {{ \Illuminate\Support\Str::plural('request', $incomingCount) }}</strong>
                         waiting for your decision</span>
                 </p>
                 <a href="{{ route('requests.index') }}"
@@ -142,7 +143,8 @@
                                     </div>
                                     <div class="text-sm sm:w-[260px] sm:shrink-0">
                                         <p class="font-medium text-[#0e1a4a]">
-                                            {{ $request->start_date->format('j M') }} - {{ $request->end_date->format('j M Y') }}
+                                            {{ $request->start_date->format('j M') }} -
+                                            {{ $request->end_date->format('j M Y') }}
                                         </p>
                                         <p class="mt-0.5 text-[#5b6478]">
                                             {{ $request->days() }}
@@ -176,7 +178,10 @@
                         $listing = $sharingRequest->itemListing;
                         $isBorrower = (int) $sharingRequest->requester_id === (int) auth()->id();
                         $awaitingConfirmation = $transaction->itemReturn?->status === 'Awaiting Confirmation';
-                        $daysUntilDue = (int) \Illuminate\Support\Carbon::today()->diffInDays($transaction->end_date, false);
+                        $daysUntilDue = (int) \Illuminate\Support\Carbon::today()->diffInDays(
+                            $transaction->end_date,
+                            false,
+                        );
                     @endphp
                     <article
                         class="flex flex-col gap-4 rounded-[10px] border border-[#e2e5ee] bg-white p-4 sm:flex-row sm:items-center">
@@ -201,7 +206,8 @@
 
                         <div class="min-w-0 text-sm sm:w-[260px] sm:shrink-0">
                             <p class="font-medium text-[#0e1a4a]">
-                                {{ $transaction->start_date->format('j M') }} - {{ $transaction->end_date->format('j M Y') }}
+                                {{ $transaction->start_date->format('j M') }} -
+                                {{ $transaction->end_date->format('j M Y') }}
                             </p>
                             @if ($awaitingConfirmation && $transaction->itemReturn)
                                 <p class="mt-0.5 text-[#5b6478]">
@@ -209,13 +215,15 @@
                                 </p>
                             @elseif ($daysUntilDue < 0)
                                 <p class="mt-0.5 font-medium text-[#bd342a]">
-                                    Overdue by {{ abs($daysUntilDue) }} {{ \Illuminate\Support\Str::plural('day', abs($daysUntilDue)) }}
+                                    Overdue by {{ abs($daysUntilDue) }}
+                                    {{ \Illuminate\Support\Str::plural('day', abs($daysUntilDue)) }}
                                 </p>
                             @elseif ($daysUntilDue === 0)
                                 <p class="mt-0.5 text-[#5b6478]">Due today</p>
                             @else
                                 <p class="mt-0.5 text-[#5b6478]">
-                                    Due in {{ $daysUntilDue }} {{ \Illuminate\Support\Str::plural('day', $daysUntilDue) }}
+                                    Due in {{ $daysUntilDue }}
+                                    {{ \Illuminate\Support\Str::plural('day', $daysUntilDue) }}
                                 </p>
                             @endif
                         </div>
@@ -304,7 +312,8 @@
                                 </span>
                             @endif
                             <span class="min-w-0">
-                                <span class="block truncate text-sm font-semibold text-[#0e1a4a]">{{ $listing->item_name }}</span>
+                                <span
+                                    class="block truncate text-sm font-semibold text-[#0e1a4a]">{{ $listing->item_name }}</span>
                                 <span class="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-[#5b6478]">
                                     <span
                                         class="rounded bg-[#edf1ff] px-1.5 py-0.5 text-xs font-medium text-[#2146d0]">
@@ -319,7 +328,8 @@
 
                         <div class="text-sm sm:w-[240px] sm:shrink-0">
                             <p class="font-medium text-[#0e1a4a]">
-                                {{ $transaction->start_date->format('j M') }} - {{ $transaction->end_date->format('j M Y') }}
+                                {{ $transaction->start_date->format('j M') }} -
+                                {{ $transaction->end_date->format('j M Y') }}
                             </p>
                             <p class="mt-0.5 text-[#5b6478]">
                                 {{ $transaction->total_price > 0 ? 'Rp ' . number_format($transaction->total_price, 0, ',', '.') : 'Free' }}

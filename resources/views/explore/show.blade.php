@@ -137,26 +137,24 @@
 
                     @if ((int) $listing->owner_id !== (int) auth()->id())
                         <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#e2e5ee] pt-3">
-                            <button type="button" disabled title="Reporting is not available yet"
-                                class="inline-flex cursor-not-allowed items-center gap-1 text-[10px] text-[#687287]"
-                                aria-disabled="true">
+                            <a href="{{ route('reports.create', ['listing' => $listing, 'target' => 'listing']) }}"
+                                class="inline-flex items-center gap-1 text-[10px] text-[#687287] hover:text-[#0e1a4a]">
                                 <svg class="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor"
                                     stroke-width="1.2" aria-hidden="true">
                                     <path d="M4 14V2" />
                                     <path d="M4 3c3-2 5 2 9 0v6c-4 2-6-2-9 0" />
                                 </svg>
                                 Report listing
-                            </button>
-                            <button type="button" disabled title="Reporting is not available yet"
-                                class="inline-flex cursor-not-allowed items-center gap-1 text-[10px] text-[#687287]"
-                                aria-disabled="true">
+                            </a>
+                            <a href="{{ route('reports.create', ['listing' => $listing, 'target' => 'owner']) }}"
+                                class="inline-flex items-center gap-1 text-[10px] text-[#687287] hover:text-[#0e1a4a]">
                                 <svg class="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor"
                                     stroke-width="1.2" aria-hidden="true">
                                     <circle cx="8" cy="5" r="2.5" />
                                     <path d="M3 14v-1a5 5 0 0 1 10 0v1" />
                                 </svg>
                                 Report owner
-                            </button>
+                            </a>
                         </div>
                     @endif
                 </section>

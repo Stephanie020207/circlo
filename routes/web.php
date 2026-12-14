@@ -13,6 +13,7 @@ use App\Http\Controllers\ItemListingController;
 use App\Http\Controllers\ItemReturnController;
 use App\Http\Controllers\ListingPhotoController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SharingRequestController;
 use App\Http\Controllers\TransactionController;
@@ -37,6 +38,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/explore', [ExploreController::class, 'index'])->name('explore.index');
     Route::get('/explore/{listing}', [ExploreController::class, 'show'])->name('explore.show');
     Route::get('/listing-photos/{photo}', [ListingPhotoController::class, 'show'])->name('photos.show');
+    Route::get('/explore/{listing}/report/{target}', [ReportController::class, 'create'])
+        ->where('target', 'owner|listing')
+        ->name('reports.create');
+    Route::post('/explore/{listing}/report/{target}', [ReportController::class, 'store'])
+        ->where('target', 'owner|listing')
+        ->name('reports.store');
 
     // Listings
     Route::resource('my-items', ItemListingController::class)

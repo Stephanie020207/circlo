@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\ItemListing;
 use App\Models\ItemReturn;
 use App\Models\Transaction;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ItemReturnController extends Controller
 {
     // UI-15 Return Confirmation (owner only)
-    public function show(Transaction $transaction)
+    public function show(Transaction $transaction): View
     {
         $transaction->load([
             'itemReturn',
@@ -23,11 +26,6 @@ class ItemReturnController extends Controller
         $listing = $sr->itemListing;
         abort_unless((int) $listing->owner_id === (int) auth()->id(), 403);
 
-        if (! $transaction->itemReturn) {
-            return redirect()->route('transactions.show', $transaction)
-                ->with('error', 'The borrower has not marked this item as returned yet.');
-        }
-
         return view('returns.show', [
             'transaction' => $transaction,
             'sr' => $sr,
@@ -37,7 +35,7 @@ class ItemReturnController extends Controller
     }
 
     // Borrower presses "Return Item" on UI-14: creates the Item Return (Awaiting Confirmation)
-    public function store(Transaction $transaction)
+    public function store(Transaction $transaction): RedirectResponse
     {
         $transaction->load('sharingRequest');
         abort_unless((int) $transaction->sharingRequest->requester_id === (int) auth()->id(), 403);
@@ -52,7 +50,7 @@ class ItemReturnController extends Controller
                 return 'This item has already been marked as returned.';
             }
 
-            $return = new ItemReturn();
+            $return = new ItemReturn;
             $return->transaction_id = $t->id;
             $return->return_date = today();
             $return->status = 'Awaiting Confirmation';
@@ -72,11 +70,29 @@ class ItemReturnController extends Controller
     }
 
     // Owner presses "Confirm Return" on UI-15
-    public function confirm(Transaction $transaction)
+    public function confirm(Request $request, Transaction $transaction): RedirectResponse
     {
-        $transaction->load('sharingRequest.itemListing');
+        $transaction->load(['itemReturn', 'sharingRequest.itemListing']);
         $listingId = $transaction->sharingRequest->itemListing->id;
         abort_unless((int) $transaction->sharingRequest->itemListing->owner_id === (int) auth()->id(), 403);
+
+        if (! $transaction->itemReturn) {
+            return redirect()->route('returns.show', $transaction)
+                ->with('error', 'The borrower has not marked this item as returned yet.');
+        }
+
+        if ($transaction->status === 'Completed' || $transaction->itemReturn->status === 'Confirmed') {
+            return redirect()->route('returns.show', $transaction)
+                ->with('error', 'This return has already been confirmed.');
+        }
+
+        $request->validate([
+            'item_returned' => ['accepted'],
+            'agreed_condition' => ['accepted'],
+        ], [
+            'item_returned.accepted' => 'Confirm that the item has been returned to you.',
+            'agreed_condition.accepted' => 'Confirm that it is in the agreed condition.',
+        ]);
 
         $error = DB::transaction(function () use ($transaction, $listingId) {
             $t = Transaction::whereKey($transaction->id)->lockForUpdate()->first();
@@ -106,7 +122,7 @@ class ItemReturnController extends Controller
         });
 
         if ($error) {
-            return redirect()->route('transactions.show', $transaction)->with('error', $error);
+            return redirect()->route('returns.show', $transaction)->with('error', $error);
         }
 
         return redirect()->route('transactions.index', ['tab' => 'completed'])

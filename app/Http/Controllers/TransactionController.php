@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BorrowerBlacklist;
 use App\Models\SharingRequest;
 use App\Models\Transaction;
 use Illuminate\Contracts\View\View;
@@ -69,14 +70,14 @@ class TransactionController extends Controller
     }
 
     // UI-14 Active Transaction / transaction detail (borrower or owner)
-    public function show(Transaction $transaction)
+    public function show(Transaction $transaction): View
     {
         $transaction->load([
             'itemReturn',
-            'reviews',
-            'sharingRequest.requester:id,name',
-            'sharingRequest.itemListing.owner:id,name',
-            'sharingRequest.itemListing.category',
+            'reviews:id,transaction_id,author_id,review_type',
+            'sharingRequest.requester:id,name,email,phone_number,member_since,created_at',
+            'sharingRequest.itemListing.owner:id,name,email,phone_number,member_since,created_at',
+            'sharingRequest.itemListing.listingType:id,type_name',
             'sharingRequest.itemListing.photos' => fn ($p) => $p->select('id', 'item_listing_id')->orderBy('id'),
         ]);
 
@@ -89,7 +90,19 @@ class TransactionController extends Controller
 
         // positive = days left, negative = days overdue
         $daysLeft = (int) Carbon::today()->diffInDays($transaction->end_date, false);
+        $isBlocked = $isOwner && BorrowerBlacklist::query()
+            ->where('owner_id', $uid)
+            ->where('blocked_user_id', $sr->requester_id)
+            ->exists();
 
-        return view('transactions.show', compact('transaction', 'sr', 'listing', 'isBorrower', 'isOwner', 'daysLeft'));
+        return view('transactions.show', compact(
+            'transaction',
+            'sr',
+            'listing',
+            'isBorrower',
+            'isOwner',
+            'daysLeft',
+            'isBlocked',
+        ));
     }
 }

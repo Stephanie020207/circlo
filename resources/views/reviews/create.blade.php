@@ -1,159 +1,259 @@
-<x-layouts.app title="Rating & Review - Circlo">
-    <a href="{{ route('transactions.index', ['tab' => 'completed']) }}"
-        class="text-sm text-slate-500 hover:text-slate-800">&larr; Back to My Transactions</a>
-    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mt-2 mb-6">Rating &amp; Review</h1>
+@php
+    $selectedType = $first === null ? null : old('type', $first);
+    $reviewFields = [
+        'item' => [
+            ['name' => 'item_condition_rating', 'label' => 'Item condition'],
+        ],
+        'user' => [
+            ['name' => 'communication_rating', 'label' => 'Communication'],
+            ['name' => 'punctuality_rating', 'label' => 'Punctuality'],
+        ],
+    ];
 
-    {{-- UI-16 Rating & Review Page --}}
-    <div class="grid gap-6 md:grid-cols-3 max-w-5xl">
-        <div class="md:col-span-2 space-y-6">
-            <div class="bg-white rounded-xl shadow p-4 flex items-center gap-4">
-                @if ($listing->photos->first())
-                    <img src="{{ route('photos.show', $listing->photos->first()->id) }}" alt="{{ $listing->item_name }}"
-                        class="w-16 h-16 rounded-lg object-cover">
-                @else
-                    <div class="w-16 h-16 rounded-lg bg-slate-200"></div>
-                @endif
-                <div class="min-w-0">
-                    <p class="font-semibold">{{ $listing->item_name }}</p>
-                    <p class="text-sm text-slate-500">
-                        {{ $isBorrower ? 'You borrowed from ' . $other->name : 'You lent to ' . $other->name }}
-                        &middot; {{ $transaction->start_date->format('j M') }} -
-                        {{ $transaction->end_date->format('j M Y') }}
-                    </p>
-                </div>
-            </div>
+    if (! $isBorrower) {
+        $reviewFields['user'][] = ['name' => 'returned_condition_rating', 'label' => 'Condition of the returned item'];
+    }
 
-            @if ($first === null)
-                <div class="bg-white rounded-xl shadow p-8 text-center text-slate-500">
-                    You have already reviewed everything for this transaction. Thank you!
-                </div>
+    $intro = $isBorrower
+        ? 'Your review helps other students choose what to borrow and from whom.'
+        : "Your review appears in {$other->name}'s borrower history for future owners.";
+@endphp
+
+<x-layouts.app title="Rate and review - Circlo">
+    <div class="mx-auto max-w-[760px]">
+        <a href="{{ route('transactions.show', $transaction) }}"
+            class="inline-flex items-center gap-1.5 text-sm text-[#5b6478] hover:text-[#0e1a4a]">
+            <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"
+                aria-hidden="true">
+                <path d="M10 3 5 8l5 5M5 8h9" />
+            </svg>
+            Back to transaction
+        </a>
+
+        <div class="mt-4">
+            <h1 class="text-2xl font-semibold sm:text-3xl">Rate and review</h1>
+            <p class="mt-1 text-sm text-[#5b6478]">{{ $intro }}</p>
+        </div>
+
+        <section class="mt-5 flex items-center gap-3 rounded-[10px] border border-[#e2e5ee] bg-white p-4"
+            aria-label="Completed transaction">
+            @if ($listing->photos->first())
+                <img src="{{ route('photos.show', $listing->photos->first()->id) }}" alt="{{ $listing->item_name }}"
+                    class="size-12 shrink-0 rounded-md bg-[#e2e5ee] object-cover">
             @else
-                <form method="POST" action="{{ route('reviews.store', $transaction) }}"
-                    class="bg-white rounded-xl shadow p-6">
-                    @csrf
+                <span class="grid size-12 shrink-0 place-items-center rounded-md bg-[#f4f5f8] text-[#687287]">
+                    <x-icon name="package" class="size-5" />
+                </span>
+            @endif
+            <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-semibold text-[#0e1a4a]">{{ $listing->item_name }}</p>
+                <p class="mt-0.5 truncate text-xs text-[#5b6478]">
+                    {{ $transaction->start_date->format('j M') }} - {{ $transaction->end_date->format('j M Y') }}
+                    &middot; {{ $isBorrower ? 'from ' : 'to ' }}{{ $other->name }}
+                </p>
+                <span class="mt-1 inline-flex h-5 items-center gap-1.5 rounded-full bg-[#e5f4ed] px-2 text-[10px] font-medium text-[#27734d]">
+                    <span class="size-1.5 rounded-full bg-[#27734d]"></span>
+                    Completed
+                </span>
+            </div>
+        </section>
 
-                    {{-- what is being reviewed --}}
-                    <p class="text-sm font-medium mb-2">What do you want to review?</p>
-                    <div class="flex flex-wrap gap-3 mb-1">
+        @if ($first === null)
+            <section class="mt-4 rounded-[10px] border border-[#e2e5ee] bg-white p-5 text-sm text-[#5b6478]">
+                You have already reviewed everything for this transaction. Thank you!
+            </section>
+        @else
+            @if ($isBorrower)
+                <fieldset class="mt-4">
+                    <legend class="sr-only">Choose what to review</legend>
+                    <div class="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Choose what to review">
                         @foreach ($allowed as $type)
-                            @php $done = $mine->has($type); @endphp
-                            <label
-                                class="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm {{ $done ? 'bg-slate-50 text-slate-400' : 'cursor-pointer hover:bg-slate-50' }}">
+                            @php
+                                $done = $mine->has($type);
+                                $isItemReview = $type === 'item';
+                                $optionTitle = $isItemReview ? 'Review the item' : 'Review the owner';
+                                $optionSubtitle = $isItemReview
+                                    ? 'Overall and item condition'
+                                    : $other->name . ': overall, communication, punctuality';
+                            @endphp
+                            <label class="relative block {{ $done ? 'cursor-not-allowed' : 'cursor-pointer' }}">
                                 <input type="radio" name="type" value="{{ $type }}"
-                                    @disabled($done) @checked(old('type', $first) === $type && !$done)>
-                                {{ $type === 'item' ? 'The item (' . $listing->item_name . ')' : 'The ' . ($isBorrower ? 'owner' : 'borrower') . ' (' . $other->name . ')' }}
-                                @if ($done)
-                                    <span class="text-xs">already reviewed</span>
-                                @endif
+                                    form="review-form"
+                                    @disabled($done) @checked($selectedType === $type && ! $done)
+                                    class="peer sr-only">
+                                <span class="block rounded-[10px] border border-[#e2e5ee] bg-white p-3 transition-colors peer-checked:border-[#2146d0] peer-checked:bg-[#edf1ff] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#2146d0] {{ $done ? 'text-[#9aa3b5]' : '' }}">
+                                    <span class="block text-xs font-semibold text-[#0e1a4a]">
+                                        {{ $optionTitle }}
+                                        @if ($done)
+                                            <span class="ml-1 text-[10px] font-normal text-[#687287]">Already reviewed</span>
+                                        @endif
+                                    </span>
+                                    <span class="mt-1 block text-[11px] text-[#687287]">{{ $optionSubtitle }}</span>
+                                </span>
                             </label>
                         @endforeach
                     </div>
-                    @error('type')
-                        <p class="text-red-600 text-sm mb-2">{{ $message }}</p>
-                    @enderror
-
-                    {{-- overall star rating --}}
-                    <p class="text-sm font-medium mt-4 mb-1">Your rating</p>
-                    <div class="flex flex-row-reverse justify-end gap-1 mb-1">
-                        @for ($i = 5; $i >= 1; $i--)
-                            <input type="radio" id="rating-{{ $i }}" name="rating"
-                                value="{{ $i }}" class="peer sr-only" @checked((int) old('rating') === $i)>
-                            <label for="rating-{{ $i }}"
-                                title="{{ $i }} {{ Str::plural('star', $i) }}"
-                                class="cursor-pointer text-4xl leading-none text-slate-300 peer-checked:text-amber-400 peer-focus-visible:outline">&#9733;</label>
-                        @endfor
-                    </div>
-                    @error('rating')
-                        <p class="text-red-600 text-sm mb-2">{{ $message }}</p>
-                    @enderror
-
-                    {{-- optional detail ratings, shown for the chosen target --}}
-                    <div data-for="item" class="hidden grid gap-x-4 sm:grid-cols-2 mt-4">
-                        <x-select label="Item condition (optional)" name="item_condition_rating" :options="[
-                            5 => '5 - Excellent',
-                            4 => '4 - Good',
-                            3 => '3 - Fair',
-                            2 => '2 - Poor',
-                            1 => '1 - Bad',
-                        ]"
-                            placeholder="Skip" />
-                    </div>
-                    <div data-for="user" class="hidden grid gap-x-4 sm:grid-cols-2 mt-4">
-                        <x-select label="Communication (optional)" name="communication_rating" :options="[
-                            5 => '5 - Excellent',
-                            4 => '4 - Good',
-                            3 => '3 - Fair',
-                            2 => '2 - Poor',
-                            1 => '1 - Bad',
-                        ]"
-                            placeholder="Skip" />
-                        <x-select label="Punctuality (optional)" name="punctuality_rating" :options="[
-                            5 => '5 - Excellent',
-                            4 => '4 - Good',
-                            3 => '3 - Fair',
-                            2 => '2 - Poor',
-                            1 => '1 - Bad',
-                        ]"
-                            placeholder="Skip" />
-                        @unless ($isBorrower)
-                            <x-select label="Condition of the returned item (optional)" name="returned_condition_rating"
-                                :options="[
-                                    5 => '5 - Like before',
-                                    4 => '4 - Minor wear',
-                                    3 => '3 - Noticeable wear',
-                                    2 => '2 - Damaged',
-                                    1 => '1 - Badly damaged',
-                                ]" placeholder="Skip" />
-                        @endunless
-                    </div>
-
-                    <div class="mt-4">
-                        <x-textarea label="Write a review (optional)" name="review_text" :rows="4" />
-                    </div>
-
-                    <div class="flex flex-col-reverse gap-3 sm:flex-row">
-                        <a href="{{ route('transactions.index', ['tab' => 'completed']) }}"
-                            class="px-4 py-2 border rounded-lg text-center hover:bg-slate-50 sm:order-2">Cancel</a>
-                        <x-button type="submit" class="sm:order-1">Submit Review</x-button>
-                    </div>
-                </form>
+                </fieldset>
+                @error('type')
+                    <p class="mt-1 text-xs text-[#bd342a]">{{ $message }}</p>
+                @enderror
             @endif
-        </div>
 
-        <div class="bg-white rounded-xl shadow p-6 h-fit">
-            <h2 class="font-semibold mb-3">Your reviews for this transaction</h2>
-            @forelse ($mine as $type => $r)
-                <div class="mb-3 text-sm">
-                    <p class="font-medium">{{ $type === 'item' ? 'Item review' : 'Review of ' . $other->name }}</p>
-                    <p class="text-amber-500">{{ str_repeat('★', $r->rating) }}<span
-                            class="text-slate-300">{{ str_repeat('★', 5 - $r->rating) }}</span></p>
-                    @if ($r->returned_condition_rating)
-                        <p class="text-slate-600">Returned item condition: {{ $r->returned_condition_rating }}/5</p>
+            <form method="POST" action="{{ route('reviews.store', $transaction) }}"
+                id="review-form"
+                class="mt-4 rounded-[10px] border border-[#e2e5ee] bg-white p-4 sm:p-5">
+                @csrf
+                @unless ($isBorrower)
+                    <input type="hidden" name="type" value="user">
+                @endunless
+                @error('type')
+                    <p class="mb-3 text-xs text-[#bd342a]">{{ $message }}</p>
+                @enderror
+
+                <h2 id="review-prompt"
+                    data-item-prompt="How was {{ $listing->item_name }}?"
+                    data-user-prompt="How was {{ $other->name }} as a {{ $isBorrower ? 'owner' : 'borrower' }}?"
+                    class="text-sm font-semibold text-[#0e1a4a]">
+                    @if ($selectedType === 'item')
+                        How was {{ $listing->item_name }}?
+                    @else
+                        How was {{ $other->name }} as a {{ $isBorrower ? 'owner' : 'borrower' }}?
                     @endif
-                    @if ($r->review_text)
-                        <p class="text-slate-600 whitespace-pre-line">{{ $r->review_text }}</p>
-                    @endif
+                </h2>
+
+                <div class="mt-3 grid gap-x-4 gap-y-4 sm:grid-cols-2">
+                    <fieldset>
+                        <legend class="text-[11px] font-medium text-[#0e1a4a]">Overall</legend>
+                        <div class="mt-1.5 flex flex-row-reverse justify-end gap-1"
+                            role="radiogroup" aria-label="Overall">
+                            @for ($ratingValue = 5; $ratingValue >= 1; $ratingValue--)
+                                @php
+                                    $inputId = 'overall-rating-' . $ratingValue;
+                                @endphp
+                                <input id="{{ $inputId }}" name="rating" type="radio"
+                                    value="{{ $ratingValue }}" required
+                                    @checked((int) old('rating') === $ratingValue)
+                                    @disabled($selectedType === null)
+                                    aria-invalid="{{ $errors->has('rating') ? 'true' : 'false' }}"
+                                    class="peer sr-only">
+                                <label for="{{ $inputId }}"
+                                    title="{{ $ratingValue }} {{ \Illuminate\Support\Str::plural('star', $ratingValue) }}"
+                                    class="cursor-pointer text-[#c3ccdc] transition-colors hover:text-[#e3a600] peer-checked:text-[#e3a600] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#2146d0]">
+                                    <span class="sr-only">{{ $ratingValue }} stars</span>
+                                    <svg class="size-5" viewBox="0 0 20 20" fill="currentColor"
+                                        aria-hidden="true">
+                                        <path
+                                            d="m10 1.8 2.45 4.97 5.48.8-3.96 3.86.94 5.46L10 14.31l-4.91 2.58.94-5.46-3.96-3.86 5.48-.8L10 1.8Z" />
+                                    </svg>
+                                </label>
+                            @endfor
+                        </div>
+                        @error('rating')
+                            <p class="mt-1 text-xs text-[#bd342a]">{{ $message }}</p>
+                        @enderror
+                    </fieldset>
+
+                @foreach ($allowed as $reviewType)
+                    <div data-for="{{ $reviewType }}"
+                        style="display: {{ $selectedType === $reviewType ? 'contents' : 'none' }};">
+                        @foreach ($reviewFields[$reviewType] as $field)
+                            <fieldset>
+                                <legend class="text-[11px] font-medium text-[#0e1a4a]">{{ $field['label'] }}</legend>
+                                <div class="mt-1.5 flex flex-row-reverse justify-end gap-1"
+                                    role="radiogroup" aria-label="{{ $field['label'] }}">
+                                    @for ($ratingValue = 5; $ratingValue >= 1; $ratingValue--)
+                                        @php
+                                            $inputId = $reviewType . '-' . $field['name'] . '-' . $ratingValue;
+                                        @endphp
+                                        <input id="{{ $inputId }}" name="{{ $field['name'] }}" type="radio"
+                                            value="{{ $ratingValue }}" required
+                                            @checked((int) old($field['name']) === $ratingValue)
+                                            @disabled($selectedType !== $reviewType)
+                                            aria-invalid="{{ $errors->has($field['name']) ? 'true' : 'false' }}"
+                                            class="peer sr-only">
+                                        <label for="{{ $inputId }}"
+                                            title="{{ $ratingValue }} {{ \Illuminate\Support\Str::plural('star', $ratingValue) }}"
+                                            class="cursor-pointer text-[#c3ccdc] transition-colors hover:text-[#e3a600] peer-checked:text-[#e3a600] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#2146d0]">
+                                            <span class="sr-only">{{ $ratingValue }} stars</span>
+                                            <svg class="size-5" viewBox="0 0 20 20" fill="currentColor"
+                                                aria-hidden="true">
+                                                <path
+                                                    d="m10 1.8 2.45 4.97 5.48.8-3.96 3.86.94 5.46L10 14.31l-4.91 2.58.94-5.46-3.96-3.86 5.48-.8L10 1.8Z" />
+                                            </svg>
+                                        </label>
+                                    @endfor
+                                </div>
+                                @error($field['name'])
+                                    <p class="mt-1 text-xs text-[#bd342a]">{{ $message }}</p>
+                                @enderror
+                            </fieldset>
+                        @endforeach
+                    </div>
+                @endforeach
                 </div>
-            @empty
-                <p class="text-sm text-slate-500">You have not written a review yet.</p>
-            @endforelse
-        </div>
+
+                <div class="mt-4">
+                    <label for="review_text" class="flex items-center justify-between text-[11px] font-medium text-[#0e1a4a]">
+                        <span>Your review</span>
+                        <span class="font-normal text-[#687287]">Optional</span>
+                    </label>
+                    <textarea id="review_text" name="review_text" rows="4" maxlength="1000"
+                        aria-invalid="{{ $errors->has('review_text') ? 'true' : 'false' }}"
+                        class="mt-1.5 w-full resize-y rounded-md border border-[#e2e5ee] px-3 py-2 text-sm text-[#0e1a4a] outline-none focus:border-[#2146d0] focus:ring-2 focus:ring-[#2146d0]/15">{{ old('review_text') }}</textarea>
+                    @error('review_text')
+                        <p class="mt-1 text-xs text-[#bd342a]">{{ $message }}</p>
+                    @enderror
+                    <p class="mt-1.5 text-[10px] text-[#687287]">
+                        What went well, and anything the next person should know.
+                    </p>
+                </div>
+
+                <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <a href="{{ route('transactions.show', $transaction) }}"
+                        class="inline-flex h-9 items-center justify-center rounded-md border border-[#e2e5ee] px-3 text-sm font-medium text-[#0e1a4a] hover:bg-[#f8f9fc]">
+                        Cancel
+                    </a>
+                    <button type="submit"
+                        class="inline-flex h-9 items-center justify-center rounded-md bg-[#2146d0] px-3 text-sm font-medium text-white hover:bg-[#1b3db7]">
+                        Submit review
+                    </button>
+                </div>
+            </form>
+        @endif
     </div>
 
     <script>
         (function() {
-            var radios = document.querySelectorAll('input[name="type"]');
+            var typeInputs = document.querySelectorAll('input[name="type"]');
 
-            function sync() {
-                var chosen = document.querySelector('input[name="type"]:checked');
-                document.querySelectorAll('[data-for]').forEach(function(el) {
-                    el.classList.toggle('hidden', !chosen || el.dataset.for !== chosen.value);
+            function syncReviewFields() {
+                var selectedType = document.querySelector('input[name="type"]:checked') ||
+                    document.querySelector('input[name="type"][type="hidden"]');
+
+                document.querySelectorAll('[data-for]').forEach(function(group) {
+                    var isSelected = selectedType && group.dataset.for === selectedType.value;
+                    group.style.display = isSelected ? 'contents' : 'none';
+                    group.querySelectorAll('input').forEach(function(input) {
+                        input.disabled = !isSelected;
+                    });
                 });
+
+                document.querySelectorAll('input[name="rating"]').forEach(function(input) {
+                    input.disabled = !selectedType;
+                });
+
+                var prompt = document.getElementById('review-prompt');
+                if (prompt && selectedType) {
+                    prompt.textContent = selectedType.value === 'item'
+                        ? prompt.dataset.itemPrompt
+                        : prompt.dataset.userPrompt;
+                }
             }
-            radios.forEach(function(r) {
-                r.addEventListener('change', sync);
+
+            typeInputs.forEach(function(input) {
+                input.addEventListener('change', syncReviewFields);
             });
-            sync();
+            syncReviewFields();
         })();
     </script>
 </x-layouts.app>
