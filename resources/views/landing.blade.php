@@ -62,15 +62,6 @@
         return null;
     };
 
-    // Optional logo: put public/images/logo.svg (or logo.png). Without it the wordmark below is used.
-    $logo = null;
-    foreach (['svg', 'png'] as $ext) {
-        if (file_exists(public_path("images/logo.{$ext}"))) {
-            $logo = asset("images/logo.{$ext}");
-            break;
-        }
-    }
-
     $categories = [
         ['books', 'Books', 'Calculus, physics, course readers'],
         ['electronics', 'Electronics', 'Laptops, cameras, calculators'],
@@ -133,11 +124,7 @@
         <div class="mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 lg:px-10">
             <header class="flex items-center justify-between py-6">
                 <a href="{{ url('/') }}" aria-label="Circlo home">
-                    @if ($logo)
-                        <img src="{{ $logo }}" alt="Circlo" class="h-8 w-auto">
-                    @else
-                        <span class="text-lg font-bold tracking-[0.18em]">CIRCLO</span>
-                    @endif
+                    <img src="{{ asset('images/logocirclo.svg') }}" alt="" class="h-8 w-auto">
                 </a>
                 <nav class="flex items-center gap-1 text-sm sm:gap-3">
                     <a href="#how-it-works"
@@ -296,11 +283,7 @@
             <div
                 class="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-6 text-xs text-[var(--on-navy)] sm:flex-row sm:items-center sm:justify-between lg:px-10">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-                    @if ($logo)
-                        <img src="{{ $logo }}" alt="Circlo" class="h-6 w-auto">
-                    @else
-                        <span class="text-sm font-bold tracking-[0.18em] text-white">CIRCLO</span>
-                    @endif
+                    <img src="{{ asset('images/logocirclo.svg') }}" alt="" class="h-6 w-auto">
                     <p>For students of ITS Surabaya. Items are shared, lent or rented, never sold.</p>
                 </div>
                 <p>&copy; {{ date('Y') }} Circlo</p>

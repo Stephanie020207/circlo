@@ -64,13 +64,14 @@
         }
 
         .brand {
+            display: block;
             padding: 0 10px;
-            color: inherit;
-            font-size: 25px;
-            font-weight: 800;
-            letter-spacing: -1.1px;
-            line-height: 1.15;
-            text-decoration: none;
+        }
+
+        .brand img {
+            display: block;
+            width: 100%;
+            height: auto;
         }
 
         .sidebar-nav {
@@ -456,7 +457,9 @@
 <body>
     <div class="app-frame">
         <aside class="sidebar">
-            <a class="brand" href="{{ url('/') }}" aria-label="Circlo home">CIRCLO</a>
+            <a class="brand" href="{{ url('/') }}" aria-label="Circlo home">
+                <img src="{{ asset('images/logocirclo.svg') }}" alt="">
+            </a>
 
             <nav class="sidebar-nav" aria-label="Main navigation">
                 <a href="{{ url('/') }}">Home</a>
