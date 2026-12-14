@@ -1,25 +1,31 @@
-<x-layouts.guest title="Register - Circlo">
-    <div class="text-center mb-6">
-        <h1 class="text-3xl font-bold text-slate-900">CIRCLO</h1>
-        <p class="text-slate-600">Create your student account</p>
-    </div>
+<x-layouts.auth title="Create account - Circlo" heading="Create your account"
+    subheading="Use your ITS Student ID. It cannot be changed later." tab="register">
 
-    <div class="bg-white rounded-xl shadow p-6">
-        <div class="flex mb-6 border-b">
-            <a href="{{ route('login') }}" class="flex-1 text-center pb-2 text-slate-500 hover:text-slate-800">Login</a>
-            <a href="{{ route('register') }}"
-                class="flex-1 text-center pb-2 font-semibold border-b-2 border-blue-600 text-blue-600">Register</a>
+    @if (session('duplicate'))
+        <x-auth.alert type="danger">
+            An account with these details already exists.
+            <a href="{{ route('login') }}" class="font-medium underline">Log in instead</a>
+        </x-auth.alert>
+    @endif
+
+    <form method="POST" action="{{ route('register') }}" novalidate>
+        @csrf
+
+        <x-auth.field label="Full name" name="name" autocomplete="name" />
+
+        <div class="grid gap-x-4 sm:grid-cols-2">
+            <x-auth.field label="Student ID" name="student_id" placeholder="5026241010" autocomplete="off" />
+            <x-auth.field label="Email" name="email" type="email" autocomplete="email" />
         </div>
 
-        <form method="POST" action="{{ route('register') }}">
-            @csrf
-            <x-input label="Full name" name="name" />
-            <x-input label="Student ID" name="student_id" />
-            <x-input label="Email" name="email" type="email" />
-            <x-input label="Password" name="password" type="password" />
-            <x-input label="Confirm password" name="password_confirmation" type="password" />
+        <x-auth.field label="Password" name="password" type="password" hint="At least 8 characters."
+            autocomplete="new-password" />
+        <x-auth.field label="Confirm password" name="password_confirmation" type="password"
+            autocomplete="new-password" />
 
-            <x-button type="submit" class="w-full">Create Account</x-button>
-        </form>
-    </div>
-</x-layouts.guest>
+        <button type="submit"
+            class="w-full rounded-md bg-[#2146d0] px-4 py-3 text-[15px] font-medium text-white hover:bg-[#1b3bb5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2146d0]">
+            Create account
+        </button>
+    </form>
+</x-layouts.auth>

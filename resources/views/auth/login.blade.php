@@ -1,27 +1,32 @@
-<x-layouts.guest title="Login - Circlo">
-    <div class="text-center mb-6">
-        <h1 class="text-3xl font-bold text-slate-900">CIRCLO</h1>
-        <p class="text-slate-600">Borrow. Share. Make it Count.</p>
-    </div>
+<x-layouts.auth title="Log in - Circlo" heading="Welcome back" subheading="Log in with your ITS email or Student ID."
+    tab="login">
 
-    <div class="bg-white rounded-xl shadow p-6">
-        <div class="flex mb-6 border-b">
-            <a href="{{ route('login') }}"
-                class="flex-1 text-center pb-2 font-semibold border-b-2 border-blue-600 text-blue-600">Login</a>
-            <a href="{{ route('register') }}"
-                class="flex-1 text-center pb-2 text-slate-500 hover:text-slate-800">Register</a>
-        </div>
+    @if (session('status'))
+        <x-auth.alert type="success">{{ session('status') }}</x-auth.alert>
+    @endif
 
-        <form method="POST" action="{{ route('login') }}">
-            @csrf
-            <x-input label="Email or Student ID" name="login" placeholder="student@its.ac.id" />
-            <x-input label="Password" name="password" type="password" />
+    @if ($expired)
+        <x-auth.alert type="warning">Your session has expired. Log in again.</x-auth.alert>
+    @elseif ($needsLogin)
+        <x-auth.alert type="info">Log in to continue.</x-auth.alert>
+    @endif
 
-            <label class="flex items-center gap-2 text-sm mb-4">
-                <input type="checkbox" name="remember" class="rounded"> Remember me
-            </label>
+    @foreach (['credentials', 'account'] as $key)
+        @if ($errors->has($key))
+            <x-auth.alert type="danger">{{ $errors->first($key) }}</x-auth.alert>
+        @endif
+    @endforeach
 
-            <x-button type="submit" class="w-full">Login</x-button>
-        </form>
-    </div>
-</x-layouts.guest>
+    <form method="POST" action="{{ route('login') }}" novalidate>
+        @csrf
+
+        <x-auth.field label="Email or Student ID" name="login" placeholder="5026241010 or name@student.its.ac.id"
+            autocomplete="username" />
+        <x-auth.field label="Password" name="password" type="password" autocomplete="current-password" />
+
+        <button type="submit"
+            class="w-full rounded-md bg-[#2146d0] px-4 py-3 text-[15px] font-medium text-white hover:bg-[#1b3bb5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2146d0]">
+            Log in
+        </button>
+    </form>
+</x-layouts.auth>
