@@ -1,25 +1,26 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAccountController;
+use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminListingController;
+use App\Http\Controllers\Admin\AdminTransactionController;
 use App\Http\Controllers\AuthController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ItemListingController;
-use App\Http\Controllers\ListingPhotoController;
+use App\Http\Controllers\BlacklistController;
 use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ItemListingController;
+use App\Http\Controllers\ItemReturnController;
+use App\Http\Controllers\ListingPhotoController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SharingRequestController;
 use App\Http\Controllers\TransactionController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ItemReturnController;
-use App\Http\Controllers\ReviewController;
 use App\Http\Middleware\EnsureAdmin;
-use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Admin\AdminAccountController;
-use App\Http\Controllers\Admin\AdminListingController;
-use App\Http\Controllers\Admin\AdminCategoryController;
-use App\Http\Controllers\Admin\AdminTransactionController;
-use App\Http\Controllers\BlacklistController;
+use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
+// Landing page (outside every group)
+Route::get('/', fn () => auth()->check() ? redirect()->route('home') : view('landing'));
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -31,18 +32,27 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/home', [HomeController::class, 'index'])->name('home');
+
+    // Browse
     Route::get('/explore', [ExploreController::class, 'index'])->name('explore.index');
     Route::get('/explore/{listing}', [ExploreController::class, 'show'])->name('explore.show');
-    Route::resource('my-items', ItemListingController::class)
-    ->parameters(['my-items' => 'listing'])
-    ->names('listings');
     Route::get('/listing-photos/{photo}', [ListingPhotoController::class, 'show'])->name('photos.show');
+
+    // Listings
+    Route::resource('my-items', ItemListingController::class)
+        ->parameters(['my-items' => 'listing'])
+        ->names('listings');
+
+    // Requests
     Route::get('/explore/{listing}/request', [SharingRequestController::class, 'create'])->name('requests.create');
     Route::post('/explore/{listing}/request', [SharingRequestController::class, 'store'])->name('requests.store');
+    Route::get('/requests', [SharingRequestController::class, 'index'])->name('requests.index');
     Route::get('/requests/{sharingRequest}', [SharingRequestController::class, 'show'])->name('requests.show');
     Route::post('/requests/{sharingRequest}/accept', [SharingRequestController::class, 'accept'])->name('requests.accept');
     Route::post('/requests/{sharingRequest}/reject', [SharingRequestController::class, 'reject'])->name('requests.reject');
     Route::delete('/requests/{sharingRequest}', [SharingRequestController::class, 'cancel'])->name('requests.cancel');
+
+    // Transactions, return, reviews
     Route::get('/my-transactions', [TransactionController::class, 'index'])->name('transactions.index');
     Route::get('/my-transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
     Route::post('/my-transactions/{transaction}/return', [ItemReturnController::class, 'store'])->name('returns.store');
@@ -50,7 +60,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/my-transactions/{transaction}/return/confirm', [ItemReturnController::class, 'confirm'])->name('returns.confirm');
     Route::get('/my-transactions/{transaction}/review', [ReviewController::class, 'create'])->name('reviews.create');
     Route::post('/my-transactions/{transaction}/review', [ReviewController::class, 'store'])->name('reviews.store');
-    Route::get('/requests', [SharingRequestController::class, 'index'])->name('requests.index');
+
+    // Profile and blacklist
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -58,6 +69,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/blacklist/{user}', [BlacklistController::class, 'store'])->name('blacklist.store');
     Route::delete('/blacklist/{user}', [BlacklistController::class, 'destroy'])->name('blacklist.destroy');
 });
+
 Route::middleware(['auth', EnsureAdmin::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/accounts', [AdminAccountController::class, 'index'])->name('accounts.index');

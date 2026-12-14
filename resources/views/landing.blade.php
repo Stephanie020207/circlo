@@ -1,559 +1,311 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f4ed">
-    <meta name="description" content="Borrow what you need, share what you have. Circlo makes it easy to share more with your community.">
-    <title>Circlo — Borrow. Share. Make it count.</title>
+    <title>Circlo - Borrow. Share. Make it count.</title>
+    <meta name="description"
+        content="Borrow, lend and rent books, gadgets, sports gear and more from fellow ITS students.">
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=inter-tight:400,500,600,700" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
-            color-scheme: light;
-            --ink: #203b32;
-            --muted: #64736a;
-            --paper: #f5f4ed;
-            --white: #fffefa;
-            --green: #2f604d;
-            --lime: #d7ed9f;
-            --orange: #e98b5e;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
+            /* Figma palette */
+            --navy: #0e1a4a;
+            /* 0E1A4A  ink navy: dark bands, headings */
+            --navy-2: #18265e;
+            /* 18265E  raised navy: hover on dark */
+            --ink: #0e1a4a;
+            --muted: #5b6478;
+            /* 5B6478  slate: secondary text */
+            --paper: #f4f5f8;
+            /* mist: light band */
+            --line: #e2e5ee;
+            /* E2E5EE  borders on light */
+            --accent: #2146d0;
+            /* 2146D0  Circlo blue */
+            --on-navy: #aeb5cf;
+            /* AEB5CF  body text on navy */
+            --on-navy-soft: #c9cfe4;
+            /* C9CFE4  nav links, hero text on navy */
+            --tag: #afc0ff;
+            /* AFC0FF  small labels on navy */
+            --chip: #d3d8ea;
+            /* D3D8EA  placeholders, hover on white */
         }
 
         body {
-            margin: 0;
-            background: var(--paper);
+            font-family: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
             color: var(--ink);
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #fff;
             -webkit-font-smoothing: antialiased;
         }
 
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        .page-shell {
-            width: min(1120px, calc(100% - 48px));
-            margin: 0 auto;
-        }
-
-        .site-header {
-            height: 88px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: -1px;
-        }
-
-        .brand-mark {
-            width: 31px;
-            height: 31px;
-            display: grid;
-            place-items: center;
-            border: 2px solid currentColor;
-            border-radius: 50%;
-            font-size: 16px;
-            line-height: 1;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 32px;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .nav-links a:not(.button):hover,
-        .text-link:hover {
-            color: var(--green);
-        }
-
-        .button {
-            min-height: 46px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 20px;
-            border: 1px solid var(--ink);
-            border-radius: 999px;
-            background: var(--ink);
-            color: var(--white);
-            font-size: 14px;
-            font-weight: 700;
-            transition: transform 160ms ease, background 160ms ease;
-        }
-
-        .button:hover {
-            transform: translateY(-2px);
-            background: var(--green);
-        }
-
-        .button-light {
-            border-color: rgba(32, 59, 50, 0.25);
-            background: transparent;
-            color: var(--ink);
-        }
-
-        .button-light:hover {
-            background: rgba(255, 254, 250, 0.65);
-        }
-
-        .hero {
-            min-height: 590px;
-            display: grid;
-            grid-template-columns: 1.03fr 0.97fr;
-            align-items: center;
-            gap: 50px;
-            padding: 44px 0 78px;
-        }
-
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            margin: 0 0 23px;
-            color: var(--green);
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: 1.3px;
-            text-transform: uppercase;
-        }
-
-        .eyebrow::before {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--orange);
-            content: "";
-        }
-
-        h1 {
-            max-width: 590px;
-            margin: 0;
-            font-size: clamp(52px, 6.2vw, 82px);
-            font-weight: 650;
-            letter-spacing: -5.8px;
-            line-height: 0.99;
-        }
-
-        h1 span {
-            color: var(--green);
-            font-family: Georgia, "Times New Roman", serif;
-            font-weight: 500;
-            font-style: italic;
-            letter-spacing: -5px;
-        }
-
-        .hero-copy {
-            max-width: 445px;
-            margin: 25px 0 30px;
-            color: var(--muted);
-            font-size: 17px;
-            line-height: 1.7;
-        }
-
-        .hero-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .hero-note {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 32px;
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .avatars {
-            display: flex;
-            padding-left: 5px;
-        }
-
-        .avatar {
-            width: 27px;
-            height: 27px;
-            display: grid;
-            place-items: center;
-            margin-left: -5px;
-            border: 2px solid var(--paper);
-            border-radius: 50%;
-            background: #eab89b;
-            color: var(--ink);
-            font-size: 9px;
-            font-weight: 800;
-        }
-
-        .avatar:nth-child(2) { background: #d5dfad; }
-        .avatar:nth-child(3) { background: #c1d9d4; }
-
-        .hero-art {
-            min-height: 440px;
-            position: relative;
-            display: grid;
-            place-items: center;
-        }
-
-        .art-orbit {
-            width: min(390px, 90%);
-            aspect-ratio: 1;
-            position: absolute;
-            border: 1px solid rgba(47, 96, 77, 0.18);
-            border-radius: 50%;
-        }
-
-        .art-orbit::before,
-        .art-orbit::after {
-            position: absolute;
-            border: 1px solid rgba(47, 96, 77, 0.12);
-            border-radius: 50%;
-            content: "";
-        }
-
-        .art-orbit::before { inset: 25px; }
-        .art-orbit::after { inset: 52px; }
-
-        .item-card {
-            width: min(290px, 72%);
-            position: relative;
-            z-index: 1;
-            padding: 14px;
-            transform: rotate(-4deg);
-            border-radius: 21px;
-            background: var(--white);
-            box-shadow: 0 24px 70px rgba(32, 59, 50, 0.15);
-        }
-
-        .item-art {
-            height: 246px;
-            display: grid;
-            place-items: center;
-            overflow: hidden;
-            border-radius: 13px;
-            background: #d9e3ca;
-        }
-
-        .item-art svg {
-            width: 84%;
-            height: 84%;
-        }
-
-        .item-details {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 15px 3px 4px;
-        }
-
-        .item-details strong {
-            display: block;
-            font-size: 15px;
-            letter-spacing: -0.3px;
-        }
-
-        .item-details small {
-            display: block;
-            margin-top: 4px;
-            color: var(--muted);
-            font-size: 11px;
-        }
-
-        .item-tag {
-            padding: 8px 10px;
-            border-radius: 99px;
-            background: var(--lime);
-            font-size: 10px;
-            font-weight: 800;
-            white-space: nowrap;
-        }
-
-        .float-note {
-            position: absolute;
-            z-index: 2;
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 12px 15px;
-            border: 1px solid rgba(32, 59, 50, 0.08);
-            border-radius: 14px;
-            background: var(--white);
-            box-shadow: 0 12px 35px rgba(32, 59, 50, 0.09);
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .float-note span {
-            width: 28px;
-            height: 28px;
-            display: grid;
-            place-items: center;
-            border-radius: 50%;
-            background: #f8dfcf;
-            font-size: 14px;
-        }
-
-        .note-top { top: 72px; right: 2px; transform: rotate(4deg); }
-        .note-bottom { bottom: 69px; left: 3px; transform: rotate(-3deg); }
-
-        .how-section {
-            padding: 75px 0 92px;
-            border-top: 1px solid rgba(32, 59, 50, 0.13);
-        }
-
-        .section-heading {
-            display: flex;
-            align-items: end;
-            justify-content: space-between;
-            gap: 30px;
-            margin-bottom: 38px;
-        }
-
-        .section-heading .eyebrow {
-            margin-bottom: 13px;
-        }
-
-        h2 {
-            max-width: 550px;
-            margin: 0;
-            font-size: clamp(34px, 4vw, 48px);
-            font-weight: 600;
-            letter-spacing: -2.7px;
-            line-height: 1.08;
-        }
-
-        .section-intro {
-            max-width: 340px;
-            margin: 0 0 4px;
-            color: var(--muted);
-            font-size: 14px;
-            line-height: 1.7;
-        }
-
-        .steps {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-        }
-
-        .step-card {
-            min-height: 203px;
-            padding: 25px;
-            border: 1px solid rgba(32, 59, 50, 0.11);
-            border-radius: 17px;
-            background: rgba(255, 254, 250, 0.55);
-        }
-
-        .step-number {
-            width: 35px;
-            height: 35px;
-            display: grid;
-            place-items: center;
-            margin-bottom: 25px;
-            border-radius: 50%;
-            background: var(--lime);
-            color: var(--ink);
-            font-size: 12px;
-            font-weight: 800;
-        }
-
-        .step-card h3 {
-            margin: 0 0 9px;
-            font-size: 17px;
-            letter-spacing: -0.5px;
-        }
-
-        .step-card p {
-            max-width: 290px;
-            margin: 0;
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.65;
-        }
-
-        .site-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            padding: 22px 0 30px;
-            border-top: 1px solid rgba(32, 59, 50, 0.13);
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .footer-brand {
-            color: var(--ink);
-            font-size: 14px;
-            font-weight: 800;
-            letter-spacing: -0.4px;
-        }
-
-        @media (max-width: 760px) {
-            .page-shell { width: min(100% - 36px, 560px); }
-            .site-header { height: 73px; }
-            .nav-links { gap: 17px; }
-            .nav-links > a:first-child { display: none; }
-            .nav-links .button { min-height: 40px; padding: 0 15px; }
-            .hero {
-                min-height: auto;
-                grid-template-columns: 1fr;
-                gap: 12px;
-                padding: 47px 0 62px;
-            }
-            h1 { max-width: 530px; font-size: clamp(53px, 12vw, 76px); }
-            .hero-art { min-height: 380px; }
-            .item-card { width: 260px; }
-            .item-art { height: 220px; }
-            .art-orbit { width: 340px; }
-            .note-top { top: 47px; right: 1px; }
-            .note-bottom { bottom: 43px; left: 0; }
-            .section-heading { align-items: start; flex-direction: column; }
-            .steps { grid-template-columns: 1fr; }
-            .step-card { min-height: auto; }
-            .step-number { margin-bottom: 18px; }
-            .site-footer { align-items: start; flex-direction: column; gap: 10px; }
-        }
-
-        @media (max-width: 390px) {
-            .page-shell { width: calc(100% - 28px); }
-            .nav-links { gap: 10px; font-size: 13px; }
-            .hero-art { min-height: 330px; }
-            .item-card { width: 235px; }
-            .item-art { height: 198px; }
-            .float-note { padding: 9px 11px; font-size: 11px; }
-            .note-top { top: 35px; }
-            .note-bottom { bottom: 31px; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-            *, *::before, *::after { transition-duration: 0.01ms !important; }
+        h1,
+        h2,
+        h3 {
+            letter-spacing: -0.02em;
         }
     </style>
 </head>
 
+@php
+    // Looks for public/images/landing/{name}.{jpg,jpeg,png,webp}; returns null when the photo is not there yet
+    $photo = function (string $name) {
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+            if (file_exists(public_path("images/landing/{$name}.{$ext}"))) {
+                return asset("images/landing/{$name}.{$ext}");
+            }
+        }
+        return null;
+    };
+
+    // Optional logo: put public/images/logo.svg (or logo.png). Without it the wordmark below is used.
+    $logo = null;
+    foreach (['svg', 'png'] as $ext) {
+        if (file_exists(public_path("images/logo.{$ext}"))) {
+            $logo = asset("images/logo.{$ext}");
+            break;
+        }
+    }
+
+    $categories = [
+        ['books', 'Books', 'Calculus, physics, course readers'],
+        ['electronics', 'Electronics', 'Laptops, cameras, calculators'],
+        ['fashion', 'Fashion', 'Blazers for presentations, hoodies'],
+        ['sports', 'Sports', 'Bikes, tents, badminton rackets'],
+        ['tools', 'Tools', 'Drills and hand tools for projects'],
+    ];
+
+    $steps = [
+        [
+            '01',
+            'Find it',
+            'Search by name or browse by category. Each listing shows the price per day, the pickup point on campus and how the owner has been rated.',
+        ],
+        [
+            '02',
+            'Request your dates',
+            'Pick a start and end date and see the total before you send. The owner accepts or declines, and you see the answer in My transactions.',
+        ],
+        [
+            '03',
+            'Pick up and return',
+            'Meet at the pickup point. When you are done, hand it back and press Return item. The loan closes once the owner confirms it.',
+        ],
+    ];
+
+    $ways = [
+        [
+            'Sharing',
+            'Always free',
+            'Pass on something you are not using, like a hoodie for a field trip, and get it back afterwards.',
+        ],
+        [
+            'Lending',
+            'Free or a small daily fee',
+            'You set the maximum number of days. Good for textbooks, tents and tools.',
+        ],
+        ['Renting', 'A daily price', 'You set a minimum number of days. Suits cameras, laptops and formal wear.'],
+    ];
+
+    $safety = [
+        [
+            'The owner confirms every return',
+            'A loan only closes when the owner confirms the item came back in the agreed condition. Late returns are recorded.',
+        ],
+        [
+            'Ratings go both ways',
+            'Borrowers rate the item and the owner. Owners rate borrowers on communication, punctuality and the condition of what came back.',
+        ],
+        [
+            'Anyone can report a listing or a person',
+            'Campus admins review each report and can remove a listing or suspend an account.',
+        ],
+    ];
+@endphp
+
 <body>
-    <header class="page-shell site-header">
-        <a class="brand" href="/" aria-label="Circlo home">
-            <span class="brand-mark" aria-hidden="true">c</span>
-            <span>circlo</span>
-        </a>
-        <nav class="nav-links" aria-label="Main navigation">
-            <a href="#how-it-works">How it works</a>
-            <a class="text-link" href="{{ url('/login') }}">Log in</a>
-            <a class="button" href="{{ url('/login') }}">Join Circlo <span aria-hidden="true">&nbsp;↗</span></a>
-        </nav>
-    </header>
+    {{-- ============ Hero ============ --}}
+    <section class="bg-[var(--navy)] text-white">
+        <div class="mx-auto max-w-7xl px-6 lg:px-10">
+            <header class="flex items-center justify-between py-6">
+                <a href="{{ url('/') }}" aria-label="Circlo home">
+                    @if ($logo)
+                        <img src="{{ $logo }}" alt="Circlo" class="h-8 w-auto">
+                    @else
+                        <span class="text-lg font-bold tracking-[0.18em]">CIRCLO</span>
+                    @endif
+                </a>
+                <nav class="flex items-center gap-1 text-sm sm:gap-3">
+                    <a href="#how-it-works"
+                        class="hidden px-3 py-2 text-[var(--on-navy-soft)] hover:text-white sm:inline">How it works</a>
+                    <a href="{{ route('login') }}" class="px-3 py-2 text-[var(--on-navy-soft)] hover:text-white">Log
+                        in</a>
+                    <a href="{{ route('register') }}"
+                        class="rounded-md bg-white px-4 py-2 font-medium text-[var(--navy)] hover:bg-[var(--chip)]">Create
+                        account</a>
+                </nav>
+            </header>
 
-    <main>
-        <section class="page-shell hero" aria-labelledby="hero-title">
-            <div class="hero-content">
-                <p class="eyebrow">Good things go around</p>
-                <h1 id="hero-title">A little more <span>sharing.</span><br>A lot more living.</h1>
-                <p class="hero-copy">
-                    The things we need are already close by. Borrow from your neighbors, share what you have, and make
-                    your community feel a little closer.
-                </p>
-                <div class="hero-actions">
-                    <a class="button" href="{{ url('/login') }}">Find your circle <span aria-hidden="true">&nbsp;↗</span></a>
-                    <a class="button button-light" href="#how-it-works">See how it works</a>
-                </div>
-                <div class="hero-note">
-                    <div class="avatars" aria-hidden="true">
-                        <span class="avatar">JM</span>
-                        <span class="avatar">AL</span>
-                        <span class="avatar">SK</span>
-                    </div>
-                    <span>Made for neighbors, by neighbors.</span>
-                </div>
-            </div>
-
-            <div class="hero-art" aria-label="A Circlo member sharing a drill with a neighbor">
-                <div class="art-orbit" aria-hidden="true"></div>
-                <div class="float-note note-top"><span aria-hidden="true">↗</span>Shared nearby</div>
-                <article class="item-card">
-                    <div class="item-art">
-                        <svg viewBox="0 0 260 250" role="img" aria-label="Illustration of a cordless drill">
-                            <path d="M32 211c25-26 52-38 98-38s73 12 98 38v39H32z" fill="#b9c9a5"/>
-                            <circle cx="128" cy="127" r="82" fill="#cbd7bb"/>
-                            <path d="M70 101h94a22 22 0 0 1 22 22v20a22 22 0 0 1-22 22h-16l-4 38a10 10 0 0 1-10 9h-28a10 10 0 0 1-10-10v-37H70a14 14 0 0 1-14-14v-36a14 14 0 0 1 14-14z" fill="#f3b35c"/>
-                            <path d="M186 112h31a8 8 0 0 1 8 8v27a8 8 0 0 1-8 8h-31z" fill="#536859"/>
-                            <path d="M225 120h20v27h-20z" fill="#d5ddcf"/>
-                            <path d="M246 126h10v15h-10z" fill="#7b897b"/>
-                            <path d="M108 101V83a14 14 0 0 1 14-14h26a14 14 0 0 1 14 14v18" fill="none" stroke="#536859" stroke-width="10" stroke-linecap="round"/>
-                            <path d="M111 178h34v27a7 7 0 0 1-7 7h-20a7 7 0 0 1-7-7z" fill="#536859"/>
-                            <circle cx="84" cy="130" r="5" fill="#fff5df"/>
-                            <path d="M73 151h17" stroke="#df9450" stroke-width="4" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <div class="item-details">
-                        <div>
-                            <strong>Weekend drill</strong>
-                            <small>Shared by Jamie · 2 streets away</small>
-                        </div>
-                        <span class="item-tag">Free to borrow</span>
-                    </div>
-                </article>
-                <div class="float-note note-bottom"><span aria-hidden="true">♡</span>Less buying, more belonging</div>
-            </div>
-        </section>
-
-        <section class="page-shell how-section" id="how-it-works" aria-labelledby="how-title">
-            <div class="section-heading">
+            <div class="grid items-center gap-12 pb-16 pt-6 lg:grid-cols-2 lg:gap-16 lg:pb-24 lg:pt-10">
                 <div>
-                    <p class="eyebrow">A better kind of everyday</p>
-                    <h2 id="how-title">Good neighbors make<br>good things happen.</h2>
+                    <h1 class="text-6xl font-semibold leading-[0.95] sm:text-7xl xl:text-[5.5rem]">
+                        Borrow.<br>Share.<br>Make it<br>count.
+                    </h1>
+                    <p class="mt-8 max-w-md text-base leading-relaxed text-[var(--on-navy-soft)]">
+                        Borrow books, gadgets, sports gear and more from fellow ITS students, for a day or a few weeks,
+                        without buying something you only need briefly.
+                    </p>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <a href="{{ route('register') }}"
+                            class="rounded-md bg-white px-5 py-3 text-sm font-medium text-[var(--navy)] hover:bg-[var(--chip)]">Create
+                            account</a>
+                        <a href="{{ route('login') }}"
+                            class="rounded-md border border-white/15 px-5 py-3 text-sm font-medium text-white hover:bg-[var(--navy-2)]">Log
+                            in</a>
+                    </div>
                 </div>
-                <p class="section-intro">
-                    Circlo helps your neighborhood make the most of what it already has — one useful little exchange at a time.
+
+                <div class="grid h-[420px] grid-cols-[2.1fr_1fr] gap-3 sm:h-[480px]">
+                    <div class="flex min-h-0 flex-col gap-3">
+                        <x-landing.tile class="flex-[2.1]" :src="$photo('tent')" label="Camping tent, 4 person"
+                            price="Rp 15.000 / day" />
+                        <x-landing.tile class="flex-1" :src="$photo('hoodie')" label="Jacket hoodie" price="Free" />
+                    </div>
+                    <div class="flex min-h-0 flex-col gap-3">
+                        <x-landing.tile class="flex-1" :src="$photo('textbook')" label="Calculus textbook" price="Free" />
+                        <x-landing.tile class="flex-1" :src="$photo('camera')" label="Canon EOS R50"
+                            price="Rp 75.000 / day" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ============ How it works ============ --}}
+    <section id="how-it-works" class="scroll-mt-4 py-20 lg:py-28">
+        <div class="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-10">
+            <div>
+                <h2 class="text-4xl font-semibold sm:text-5xl">How it works</h2>
+                <p class="mt-4 max-w-xs text-base leading-relaxed text-[var(--muted)]">Three steps from finding
+                    something to giving it back.</p>
+            </div>
+
+            <ol class="border-t border-[var(--line)]">
+                @foreach ($steps as [$number, $name, $text])
+                    <li class="grid gap-3 border-b border-[var(--line)] py-8 md:grid-cols-[4rem_15rem_1fr] md:gap-6">
+                        <span class="pt-1 text-xs font-medium text-[var(--accent)]">{{ $number }}</span>
+                        <h3 class="text-xl font-semibold">{{ $name }}</h3>
+                        <p class="text-[15px] leading-relaxed text-[var(--muted)]">{{ $text }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        </div>
+    </section>
+
+    {{-- ============ What people share ============ --}}
+    <section class="bg-[var(--paper)] py-20 lg:py-24">
+        <div class="mx-auto max-w-7xl px-6 lg:px-10">
+            <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <h2 class="text-4xl font-semibold sm:text-5xl">What people share</h2>
+                <p class="max-w-xs text-base leading-relaxed text-[var(--muted)]">
+                    Five categories, from the books on your reading list to the tools for your final project.
                 </p>
             </div>
-            <div class="steps">
-                <article class="step-card">
-                    <span class="step-number">01</span>
-                    <h3>Find what you need</h3>
-                    <p>Browse useful things shared by people right around the corner.</p>
-                </article>
-                <article class="step-card">
-                    <span class="step-number">02</span>
-                    <h3>Ask, borrow, enjoy</h3>
-                    <p>Connect with your neighbor and make a plan that works for you both.</p>
-                </article>
-                <article class="step-card">
-                    <span class="step-number">03</span>
-                    <h3>Pass the good on</h3>
-                    <p>Return the favor, share something of your own, and keep the circle going.</p>
-                </article>
-            </div>
-        </section>
-    </main>
 
-    <footer class="page-shell site-footer">
-        <a class="footer-brand" href="/">circlo</a>
-        <span>Borrow. Share. Make it count.</span>
-        <span>Better together, right where you are.</span>
-    </footer>
+            <div class="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+                @foreach ($categories as [$key, $name, $text])
+                    <div class="overflow-hidden rounded-lg border border-[var(--line)] bg-white">
+                        <div class="aspect-[4/3] bg-[var(--chip)]">
+                            @if ($src = $photo($key))
+                                <img src="{{ $src }}" alt="{{ $name }}"
+                                    class="size-full object-cover">
+                            @endif
+                        </div>
+                        <div class="p-4">
+                            <h3 class="text-[15px] font-semibold">{{ $name }}</h3>
+                            <p class="mt-1 text-[13px] leading-snug text-[var(--muted)]">{{ $text }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ============ Three ways to offer ============ --}}
+    <section class="bg-[var(--navy)] py-20 text-white lg:py-28">
+        <div class="mx-auto max-w-7xl px-6 lg:px-10">
+            <h2 class="max-w-md text-4xl font-semibold sm:text-5xl">Three ways to offer what you own</h2>
+
+            <div class="mt-14 border-t border-white/15">
+                @foreach ($ways as [$name, $tag, $text])
+                    <div
+                        class="grid gap-3 border-b border-white/15 py-8 lg:grid-cols-[1.5fr_1fr_2fr] lg:items-center lg:gap-8">
+                        <h3 class="text-5xl font-semibold sm:text-6xl">{{ $name }}</h3>
+                        <p class="text-sm text-[var(--tag)]">{{ $tag }}</p>
+                        <p class="text-[15px] leading-relaxed text-[var(--on-navy)]">{{ $text }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ============ Why it is safe ============ --}}
+    <section class="py-20 lg:py-28">
+        <div class="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-10">
+            <h2 class="text-4xl font-semibold sm:text-5xl">Why it is safe</h2>
+
+            <div class="grid gap-8 md:grid-cols-3">
+                @foreach ($safety as [$name, $text])
+                    <div class="border-t-2 border-[var(--navy)] pt-4">
+                        <h3 class="text-base font-semibold leading-snug">{{ $name }}</h3>
+                        <p class="mt-3 text-sm leading-relaxed text-[var(--muted)]">{{ $text }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ============ Final call to action + footer ============ --}}
+    <section class="bg-[var(--navy)] text-white">
+        <div
+            class="mx-auto flex max-w-7xl flex-col gap-10 px-6 py-20 lg:flex-row lg:items-end lg:justify-between lg:px-10 lg:py-28">
+            <h2 class="max-w-2xl text-4xl font-semibold leading-tight sm:text-5xl">
+                The thing you need for a week is probably on a shelf across campus.
+            </h2>
+            <div class="flex shrink-0 gap-3">
+                <a href="{{ route('register') }}"
+                    class="inline-flex items-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-medium text-[var(--navy)] hover:bg-[var(--chip)]">
+                    Create account
+                    <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+                        aria-hidden="true">
+                        <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </a>
+                <a href="{{ route('login') }}"
+                    class="rounded-md border border-white/15 px-5 py-3 text-sm font-medium text-white hover:bg-[var(--navy-2)]">Log
+                    in</a>
+            </div>
+        </div>
+
+        <div class="border-t border-white/15">
+            <div
+                class="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-6 text-xs text-[var(--on-navy)] sm:flex-row sm:items-center sm:justify-between lg:px-10">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                    @if ($logo)
+                        <img src="{{ $logo }}" alt="Circlo" class="h-6 w-auto">
+                    @else
+                        <span class="text-sm font-bold tracking-[0.18em] text-white">CIRCLO</span>
+                    @endif
+                    <p>For students of ITS Surabaya. Items are shared, lent or rented, never sold.</p>
+                </div>
+                <p>&copy; {{ date('Y') }} Circlo</p>
+            </div>
+        </div>
+    </section>
 </body>
 
 </html>
