@@ -22,7 +22,9 @@ return new class extends Migration
             $table->timestamps();                                                   // created_at = createdAt
         });
 
-        DB::statement('ALTER TABLE sharing_requests ADD CONSTRAINT sharing_requests_period_check CHECK (end_date >= start_date)');
+        if (DB::connection()->getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE sharing_requests ADD CONSTRAINT sharing_requests_period_check CHECK (end_date >= start_date)');
+        }
     }
 
     public function down(): void

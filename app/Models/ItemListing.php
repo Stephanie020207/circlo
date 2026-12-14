@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
 class ItemListing extends Model
 {
     protected $fillable = [
         'category_id', 'listing_type_id', 'item_name', 'description',
-        'condition', 'price_per_day', 'pickup_location',
+        'condition', 'price_per_day', 'pickup_location', 'availability',
     ];
 
     public function owner()
@@ -27,9 +28,9 @@ class ItemListing extends Model
         return $this->belongsTo(ListingType::class);
     }
 
-    public function photos()
+    public function photos(): HasMany
     {
-        return $this->hasMany(ListingPhoto::class);
+        return $this->hasMany(ListingPhoto::class)->orderBy('position')->orderBy('id');
     }
 
     // Spec alternate flow: a listing in an active transaction cannot be edited or deleted

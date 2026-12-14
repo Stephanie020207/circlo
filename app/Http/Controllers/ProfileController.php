@@ -27,14 +27,15 @@ class ProfileController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($student->id)],
-            'phone_number' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
+            'phone_number' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
             'campus_pickup_point' => 'nullable|string|max:255',
             'about' => 'nullable|string|max:1000',
         ], [
-            'name.required' => 'Please enter your full name.',
+            'name.required' => 'Enter your full name.',
             'email.required' => 'Please enter your email address.',
             'email.email' => 'Please enter a valid email address.',
             'email.unique' => 'This email address is already registered to another account.',
+            'phone_number.required' => 'Enter a phone number so borrowers can reach you.',
             'phone_number.regex' => 'The phone number may only contain digits, spaces, +, -, and parentheses.',
             'about.max' => 'The About text can be at most 1000 characters.',
         ]);

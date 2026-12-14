@@ -42,12 +42,15 @@ Route::middleware('auth')->group(function () {
     Route::resource('my-items', ItemListingController::class)
         ->parameters(['my-items' => 'listing'])
         ->names('listings');
+    Route::post('/my-items/{listing}/publish', [ItemListingController::class, 'publish'])->name('listings.publish');
 
     // Requests
     Route::get('/explore/{listing}/request', [SharingRequestController::class, 'create'])->name('requests.create');
     Route::post('/explore/{listing}/request', [SharingRequestController::class, 'store'])->name('requests.store');
     Route::get('/requests', [SharingRequestController::class, 'index'])->name('requests.index');
-    Route::get('/requests/{sharingRequest}', [SharingRequestController::class, 'show'])->name('requests.show');
+    Route::get('/requests/{sharingRequest}', [SharingRequestController::class, 'show'])
+        ->name('requests.show')
+        ->missing(fn () => response()->view('requests.missing', status: 404));
     Route::post('/requests/{sharingRequest}/accept', [SharingRequestController::class, 'accept'])->name('requests.accept');
     Route::post('/requests/{sharingRequest}/reject', [SharingRequestController::class, 'reject'])->name('requests.reject');
     Route::delete('/requests/{sharingRequest}', [SharingRequestController::class, 'cancel'])->name('requests.cancel');

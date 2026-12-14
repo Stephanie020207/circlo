@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class SharingRequest extends Model
 {
@@ -24,7 +25,7 @@ class SharingRequest extends Model
         return $this->belongsTo(ItemListing::class);
     }
 
-    public function transaction()
+    public function transaction(): HasOne
     {
         return $this->hasOne(Transaction::class);
     }

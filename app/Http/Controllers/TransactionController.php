@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\SharingRequest;
 use App\Models\Transaction;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 class TransactionController extends Controller
 {
     // UI-13 My Transactions (Pending / Active / Completed tabs)
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $uid = auth()->id();
         $tab = in_array($request->query('tab'), ['pending', 'active', 'completed'], true)
@@ -23,7 +24,7 @@ class TransactionController extends Controller
             ->whereHas('sharingRequest', function ($q) use ($uid) {
                 $q->where(function ($w) use ($uid) {
                     $w->where('requester_id', $uid)
-                      ->orWhereHas('itemListing', fn ($l) => $l->where('owner_id', $uid));
+                        ->orWhereHas('itemListing', fn ($l) => $l->where('owner_id', $uid));
                 });
             });
 
@@ -34,15 +35,18 @@ class TransactionController extends Controller
         ];
 
         $requests = collect();
+        $closedRequests = collect();
         $transactions = collect();
 
         if ($tab === 'pending') {
-            // Pending requests, plus rejected ones so the borrower sees the decision
-            $requests = SharingRequest::where('requester_id', $uid)
-                ->whereIn('status', ['Pending', 'Rejected'])
+            $allRequests = SharingRequest::query()
+                ->where('requester_id', $uid)
+                ->whereIn('status', ['Pending', 'Rejected', 'Cancelled'])
                 ->with(['itemListing.owner:id,name', 'itemListing.photos' => $photos])
                 ->latest()
                 ->get();
+            $requests = $allRequests->where('status', 'Pending')->values();
+            $closedRequests = $allRequests->whereIn('status', ['Rejected', 'Cancelled'])->values();
         } else {
             $transactions = $transactionsOf($tab === 'active' ? 'Active' : 'Completed')
                 ->with([
@@ -56,14 +60,12 @@ class TransactionController extends Controller
                 ->get();
         }
 
-        // Shortcut to UI-12 for owners until the "Active Requests" tab of My Items exists
-        $incoming = SharingRequest::where('status', 'Pending')
+        $incomingCount = SharingRequest::query()
+            ->where('status', 'Pending')
             ->whereHas('itemListing', fn ($l) => $l->where('owner_id', $uid))
-            ->with(['requester:id,name', 'itemListing:id,item_name'])
-            ->latest()
-            ->get();
+            ->count();
 
-        return view('transactions.index', compact('tab', 'counts', 'requests', 'transactions', 'incoming'));
+        return view('transactions.index', compact('tab', 'counts', 'requests', 'closedRequests', 'transactions', 'incomingCount'));
     }
 
     // UI-14 Active Transaction / transaction detail (borrower or owner)

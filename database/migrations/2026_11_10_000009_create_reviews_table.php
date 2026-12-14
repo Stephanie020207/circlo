@@ -28,11 +28,13 @@ return new class extends Migration
             $table->unique(['transaction_id', 'author_id', 'review_type']);
         });
 
-        DB::statement('ALTER TABLE reviews ADD CONSTRAINT reviews_rating_check CHECK (rating BETWEEN 1 AND 5)');
-        DB::statement("ALTER TABLE reviews ADD CONSTRAINT reviews_target_check CHECK (
-            (review_type = 'item' AND item_listing_id IS NOT NULL AND reviewed_account_id IS NULL)
-            OR (review_type = 'user' AND reviewed_account_id IS NOT NULL AND item_listing_id IS NULL)
-        )");
+        if (DB::connection()->getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE reviews ADD CONSTRAINT reviews_rating_check CHECK (rating BETWEEN 1 AND 5)');
+            DB::statement("ALTER TABLE reviews ADD CONSTRAINT reviews_target_check CHECK (
+                (review_type = 'item' AND item_listing_id IS NOT NULL AND reviewed_account_id IS NULL)
+                OR (review_type = 'user' AND reviewed_account_id IS NOT NULL AND item_listing_id IS NULL)
+            )");
+        }
     }
 
     public function down(): void

@@ -1,31 +1,40 @@
-@props(['listing'])
-@php
-    $base = \App\Models\Review::where('review_type', 'item')->where('item_listing_id', $listing->id);
-    $count = (clone $base)->count();
-    $avg = $count ? (clone $base)->avg('rating') : null;
-    $reviews = (clone $base)->with('author:id,name')->latest()->limit(10)->get();
-@endphp
-<div class="mt-8 max-w-5xl">
-    <h2 class="font-semibold mb-3">
-        Reviews
-        @if ($count)
-            <span class="text-amber-500">&#9733; {{ number_format($avg, 1) }}</span>
-            <span class="text-sm font-normal text-slate-500">({{ $count }})</span>
-        @endif
-    </h2>
+@props(['reviews', 'reviewCount', 'reviewAverage'])
 
-    @forelse ($reviews as $r)
-        <div class="bg-white rounded-xl shadow p-4 mb-3 text-sm">
-            <div class="flex items-center justify-between">
-                <span class="font-medium">{{ $r->author->name }}</span>
-                <span class="text-slate-500">{{ $r->created_at->format('j M Y') }}</span>
-            </div>
-            <p class="text-amber-500">{{ str_repeat('★', $r->rating) }}<span class="text-slate-300">{{ str_repeat('★', 5 - $r->rating) }}</span></p>
-            @if ($r->review_text)
-                <p class="text-slate-700 whitespace-pre-line mt-1">{{ $r->review_text }}</p>
-            @endif
-        </div>
-    @empty
-        <p class="text-sm text-slate-500">No reviews yet for this item.</p>
-    @endforelse
-</div>
+<section class="rounded-[10px] border border-[#e2e5ee] bg-white p-4 sm:p-5" aria-labelledby="item-reviews-title">
+    <div class="flex items-center justify-between gap-3">
+        <h2 id="item-reviews-title" class="text-sm font-semibold text-[#0e1a4a]">Item reviews</h2>
+        @if ($reviewCount > 0)
+            <span class="text-xs text-[#5b6478]">
+                <span class="text-[#d9981e]" aria-hidden="true">★</span>
+                {{ number_format((float) $reviewAverage, 1) }} ({{ $reviewCount }})
+            </span>
+        @endif
+    </div>
+
+    @if ($reviewCount > 0)
+        <ul class="mt-3 divide-y divide-[#e2e5ee]">
+            @foreach ($reviews as $review)
+                <li class="py-3 first:pt-0 last:pb-0">
+                    <div class="flex items-center justify-between gap-3 text-xs">
+                        <span class="font-medium text-[#0e1a4a]">{{ $review->author->name }}</span>
+                        <time class="shrink-0 text-[#687287]"
+                            datetime="{{ $review->created_at->toDateString() }}">{{ $review->created_at->format('j M Y') }}</time>
+                    </div>
+                    <p class="mt-1 text-sm text-[#d9981e]" role="img"
+                        aria-label="{{ $review->rating }} out of 5 stars">
+                        {{ str_repeat('★', $review->rating) }}<span
+                            class="text-[#d3d8ea]">{{ str_repeat('★', 5 - $review->rating) }}</span>
+                    </p>
+                    @if ($review->review_text)
+                        <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-[#5b6478]">
+                            {{ $review->review_text }}</p>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    @else
+        <p class="mt-3 text-xs leading-relaxed text-[#687287]">
+            No reviews yet. Borrowers can review this item after the owner confirms its return.
+        </p>
+    @endif
+</section>

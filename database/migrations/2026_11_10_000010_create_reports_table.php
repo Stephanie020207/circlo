@@ -24,10 +24,12 @@ return new class extends Migration
             $table->timestamps();                                                  // created_at = createdAt
         });
 
-        DB::statement("ALTER TABLE reports ADD CONSTRAINT reports_target_check CHECK (
-            (report_type = 'user' AND target_account_id IS NOT NULL AND target_listing_id IS NULL)
-            OR (report_type = 'listing' AND target_listing_id IS NOT NULL AND target_account_id IS NULL)
-        )");
+        if (DB::connection()->getDriverName() !== 'sqlite') {
+            DB::statement("ALTER TABLE reports ADD CONSTRAINT reports_target_check CHECK (
+                (report_type = 'user' AND target_account_id IS NOT NULL AND target_listing_id IS NULL)
+                OR (report_type = 'listing' AND target_listing_id IS NOT NULL AND target_account_id IS NULL)
+            )");
+        }
     }
 
     public function down(): void

@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\ItemListing;
 use App\Models\ListingType;
+use App\Support\ListingReviewData;
 use Illuminate\Http\Request;
 
 class ExploreController extends Controller
 {
+    public function __construct(private ListingReviewData $listingReviewData) {}
+
     // UI-05 Explore: search and filter
     public function index(Request $request)
     {
@@ -17,7 +20,7 @@ class ExploreController extends Controller
         $listings = ItemListing::query()
             ->where('listing_status', 'Published')
             ->when($q !== '', function ($query) use ($q) {
-                $like = '%' . addcslashes($q, '%_\\') . '%';
+                $like = '%'.addcslashes($q, '%_\\').'%';
                 $query->where(fn ($w) => $w->where('item_name', 'ilike', $like)
                     ->orWhere('description', 'ilike', $like));
             })
@@ -49,6 +52,8 @@ class ExploreController extends Controller
     // UI-06 Item Detail
     public function show(ItemListing $listing)
     {
+        abort_if($listing->listing_status === 'Draft', 404);
+
         // Spec alternate flow: a removed item shows a message and returns to Explore
         if ($listing->listing_status === 'Removed') {
             return redirect()->route('explore.index')->with('error', 'This item is no longer available.');
@@ -57,10 +62,12 @@ class ExploreController extends Controller
         $listing->load([
             'category',
             'listingType',
-            'owner:id,name,member_since',
+            'owner:id,name,member_since,created_at',
             'photos' => fn ($p) => $p->select('id', 'item_listing_id')->orderBy('id'),
         ]);
 
-        return view('explore.show', compact('listing'));
+        $reviewData = $this->listingReviewData->forListing($listing);
+
+        return view('explore.show', ['listing' => $listing] + $reviewData);
     }
 }

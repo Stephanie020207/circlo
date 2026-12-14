@@ -24,7 +24,9 @@ return new class extends Migration
             $table->unique(['owner_id', 'blocked_user_id']);
         });
 
-        DB::statement('ALTER TABLE borrower_blacklists ADD CONSTRAINT borrower_blacklists_not_self_check CHECK (owner_id <> blocked_user_id)');
+        if (DB::connection()->getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE borrower_blacklists ADD CONSTRAINT borrower_blacklists_not_self_check CHECK (owner_id <> blocked_user_id)');
+        }
     }
 
     public function down(): void

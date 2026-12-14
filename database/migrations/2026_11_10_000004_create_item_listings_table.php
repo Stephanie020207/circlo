@@ -21,7 +21,7 @@ return new class extends Migration
             $table->decimal('price_per_day', 10, 2)->default(0);                           // pricePerDay (0 for free sharing)
             $table->string('pickup_location');                                             // pickupLocation
             $table->enum('availability', ['Available', 'Booked'])->default('Available');   // availability
-            $table->enum('listing_status', ['Published', 'Removed'])->default('Published');// listingStatus
+            $table->enum('listing_status', ['Draft', 'Published', 'Removed'])->default('Published'); // listingStatus
             $table->date('listed_date')->default(DB::raw('CURRENT_DATE'));                 // listedDate
             $table->timestamps();
         });
