@@ -129,8 +129,8 @@
 
 <body>
     {{-- ============ Hero ============ --}}
-    <section class="bg-[var(--navy)] text-white">
-        <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <section class="flex min-h-screen flex-col bg-[var(--navy)] text-white">
+        <div class="mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 lg:px-10">
             <header class="flex items-center justify-between py-6">
                 <a href="{{ url('/') }}" aria-label="Circlo home">
                     @if ($logo)
@@ -150,7 +150,8 @@
                 </nav>
             </header>
 
-            <div class="grid items-center gap-12 pb-16 pt-6 lg:grid-cols-2 lg:gap-16 lg:pb-24 lg:pt-10">
+            <div
+                class="grid flex-1 content-center items-center gap-12 pb-16 pt-6 lg:grid-cols-2 lg:gap-16 lg:pb-24 lg:pt-10">
                 <div>
                     <h1 class="text-6xl font-semibold leading-[0.95] sm:text-7xl xl:text-[5.5rem]">
                         Borrow.<br>Share.<br>Make it<br>count.
