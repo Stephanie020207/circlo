@@ -17,10 +17,10 @@
 
 <x-layouts.app title="{{ $listing->item_name }} - Circlo">
     <div class="mx-auto max-w-[1080px]">
-        <a href="{{ route('explore.index') }}"
+        <a href="{{ $isAdmin ? route('admin.listings.index') : route('explore.index') }}"
             class="inline-flex items-center gap-1.5 text-xs text-[#5b6478] hover:text-[#0e1a4a]">
             <span aria-hidden="true">&larr;</span>
-            Back to Explore
+            {{ $isAdmin ? 'Back to Listings' : 'Back to Explore' }}
         </a>
 
         <div class="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,1fr)]">
@@ -82,6 +82,9 @@
             <aside class="grid gap-4">
                 <section class="rounded-[10px] border border-[#e2e5ee] bg-white p-4 sm:p-5">
                     <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                        @if ($isAdmin)
+                            <x-status-badge :status="$listing->listing_status" />
+                        @endif
                         @if ($listing->availability === 'Booked')
                             <span
                                 class="inline-flex items-center gap-1.5 rounded-full bg-[#fdf3df] px-2.5 py-1 font-medium text-[#8a5700]">
@@ -116,7 +119,9 @@
                     </div>
 
                     <div class="mt-3">
-                        @if ((int) $listing->owner_id === (int) auth()->id())
+                        @if ($isAdmin)
+                            <p class="text-xs text-[#5b6478]">Admin preview. Borrowing and reporting are unavailable.</p>
+                        @elseif ((int) $listing->owner_id === (int) auth()->id())
                             <p class="mb-2 text-xs text-[#5b6478]">This is your own listing.</p>
                             <a href="{{ route('listings.edit', $listing) }}"
                                 class="flex w-full items-center justify-center rounded-md bg-[#2146d0] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#1b3db7]">
@@ -135,7 +140,7 @@
                         @endif
                     </div>
 
-                    @if ((int) $listing->owner_id !== (int) auth()->id())
+                    @if (! $isAdmin && (int) $listing->owner_id !== (int) auth()->id())
                         <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#e2e5ee] pt-3">
                             <a href="{{ route('reports.create', ['listing' => $listing, 'target' => 'listing']) }}"
                                 class="inline-flex items-center gap-1 text-[10px] text-[#687287] hover:text-[#0e1a4a]">

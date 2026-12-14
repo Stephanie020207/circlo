@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminAccountController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminListingController;
+use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminTransactionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BlacklistController;
@@ -82,10 +83,30 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', EnsureAdmin::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/reports/{status?}', [AdminReportController::class, 'index'])
+        ->whereIn('status', ['all', 'pending', 'resolved'])
+        ->name('reports.index');
+    Route::get('/reports/{report}/evidence', [AdminReportController::class, 'downloadEvidence'])
+        ->whereNumber('report')
+        ->name('reports.evidence');
+    Route::post('/reports/{report}/dismiss', [AdminReportController::class, 'dismiss'])
+        ->whereNumber('report')
+        ->name('reports.dismiss');
+    Route::post('/reports/{report}/remove-listing', [AdminReportController::class, 'removeListing'])
+        ->whereNumber('report')
+        ->name('reports.remove-listing');
+    Route::post('/reports/{report}/suspend-user', [AdminReportController::class, 'suspendUser'])
+        ->whereNumber('report')
+        ->name('reports.suspend-user');
+    Route::get('/reports/{report}', [AdminReportController::class, 'show'])
+        ->whereNumber('report')
+        ->name('reports.show');
     Route::get('/accounts', [AdminAccountController::class, 'index'])->name('accounts.index');
     Route::post('/accounts/{user}/suspend', [AdminAccountController::class, 'suspend'])->name('accounts.suspend');
+    Route::post('/accounts/{user}/reactivate', [AdminAccountController::class, 'reactivate'])->name('accounts.reactivate');
     Route::post('/accounts/{user}/remove', [AdminAccountController::class, 'remove'])->name('accounts.remove');
     Route::get('/listings', [AdminListingController::class, 'index'])->name('listings.index');
+    Route::get('/listings/{listing}', [AdminListingController::class, 'show'])->name('listings.show');
     Route::post('/listings/{listing}/remove', [AdminListingController::class, 'remove'])->name('listings.remove');
     Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
     Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');

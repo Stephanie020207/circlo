@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\ListingPhoto;
+use App\Support\Roles;
 
 class ListingPhotoController extends Controller
 {
     public function show(ListingPhoto $photo)
     {
         $listing = $photo->itemListing;
-        abort_if($listing->listing_status === 'Removed', 404);
+        abort_if($listing->listing_status === 'Removed' && ! Roles::isAdmin(auth()->user()), 404);
         abort_if(
             $listing->listing_status === 'Draft' && (int) $listing->owner_id !== (int) auth()->id(),
             404,

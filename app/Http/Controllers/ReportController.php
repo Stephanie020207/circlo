@@ -87,6 +87,9 @@ class ReportController extends Controller
             }
 
             $report->evidence_file = $stream;
+            $report->evidence_filename = mb_substr($evidence->getClientOriginalName(), 0, 255);
+            $report->evidence_mime_type = $evidence->getMimeType();
+            $report->evidence_size = $evidence->getSize();
 
             try {
                 $report->save();

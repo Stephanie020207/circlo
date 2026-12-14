@@ -68,6 +68,6 @@ class ExploreController extends Controller
 
         $reviewData = $this->listingReviewData->forListing($listing);
 
-        return view('explore.show', ['listing' => $listing] + $reviewData);
+        return view('explore.show', ['listing' => $listing, 'isAdmin' => false] + $reviewData);
     }
 }

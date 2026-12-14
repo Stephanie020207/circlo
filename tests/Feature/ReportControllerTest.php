@@ -138,6 +138,9 @@ class ReportControllerTest extends TestCase
             'target_account_id' => null,
             'target_listing_id' => $listing->id,
             'reason' => 'Prohibited or dangerous item',
+            'evidence_filename' => 'evidence.png',
+            'evidence_mime_type' => 'image/png',
+            'evidence_size' => $evidence->getSize(),
         ]);
 
         $storedEvidence = DB::table('reports')->where('id', $report->id)->value('evidence_file');

@@ -27,6 +27,11 @@
                 d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
         @break
 
+        @case('flag')
+            <path d="M5 21V5" />
+            <path d="M5 5c3-2 6 2 9 0s6 2 9 0v10c-3 2-6-2-9 0s-6-2-9 0" />
+        @break
+
         @case('arrows')
             <path d="M8 3 4 7l4 4" />
             <path d="M4 7h16" />
@@ -48,6 +53,14 @@
         @case('plus')
             <path d="M5 12h14" />
             <path d="M12 5v14" />
+        @break
+
+        @case('trash')
+            <path d="M3 6h18" />
+            <path d="M8 6V4h8v2" />
+            <path d="m19 6-1 14H6L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
         @break
 
         @case('arrow-right')

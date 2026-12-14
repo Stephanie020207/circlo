@@ -19,19 +19,20 @@
     // [label, route, icon, active route patterns, badge]
     $nav = $isAdmin
         ? [
-            ['Dashboard', 'admin.dashboard', 'dashboard', ['admin.dashboard'], 0],
-            ['Accounts', 'admin.accounts.index', 'users', ['admin.accounts.*'], 0],
-            ['Listings', 'admin.listings.index', 'package', ['admin.listings.*'], 0],
-            ['Categories', 'admin.categories.index', 'list', ['admin.categories.*'], 0],
-            ['Transactions', 'admin.transactions.index', 'arrows', ['admin.transactions.*'], 0],
+            ['Dashboard', route('admin.dashboard'), 'dashboard', ['admin.dashboard'], 0],
+            ['Reports', route('admin.reports.index'), 'flag', ['admin.reports.*'], $pendingReports],
+            ['Accounts', route('admin.accounts.index'), 'users', ['admin.accounts.*'], 0],
+            ['Listings', route('admin.listings.index'), 'package', ['admin.listings.*'], 0],
+            ['Categories', route('admin.categories.index'), 'list', ['admin.categories.*'], 0],
+            ['Transactions', route('admin.transactions.index'), 'arrows', ['admin.transactions.*'], 0],
         ]
         : [
-            ['Home', 'home', 'home', ['home'], 0],
-            ['Explore', 'explore.index', 'compass', ['explore.*', 'requests.create', 'requests.store'], 0],
-            ['My items', 'listings.index', 'package', ['listings.*'], 0],
-            ['Incoming requests', 'requests.index', 'inbox', ['requests.index', 'requests.show'], $pending],
-            ['My transactions', 'transactions.index', 'arrows', ['transactions.*', 'returns.*', 'reviews.*'], 0],
-            ['Blocked borrowers', 'blacklist.index', 'ban', ['blacklist.*'], 0],
+            ['Home', route('home'), 'home', ['home'], 0],
+            ['Explore', route('explore.index'), 'compass', ['explore.*', 'requests.create', 'requests.store'], 0],
+            ['My items', route('listings.index'), 'package', ['listings.*'], 0],
+            ['Incoming requests', route('requests.index'), 'inbox', ['requests.index', 'requests.show'], $pending],
+            ['My transactions', route('transactions.index'), 'arrows', ['transactions.*', 'returns.*', 'reviews.*'], 0],
+            ['Blocked borrowers', route('blacklist.index'), 'ban', ['blacklist.*'], 0],
         ];
     $mobileLabels = ['Home', 'Explore', 'Items', 'Requests', 'Transactions'];
 @endphp
@@ -70,24 +71,26 @@
         {{-- ============ Sidebar (desktop) ============ --}}
         <aside
             class="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col bg-[#0e1a4a] px-4 py-5 text-white lg:flex">
-            <a href="{{ $isAdmin ? route('admin.dashboard') : route('home') }}" aria-label="Circlo home"
-                class="w-fit"><x-logo variant="on-navy" /></a>
-            @if ($isAdmin)
-                <span
-                    class="mt-4 w-fit rounded bg-white/10 px-2 py-0.5 text-xs font-semibold tracking-wide text-white">Admin</span>
-            @endif
+            <div class="flex items-center justify-between gap-2">
+                <a href="{{ $isAdmin ? route('admin.dashboard') : route('home') }}" aria-label="Circlo home"
+                    class="w-fit"><x-logo variant="on-navy" /></a>
+                @if ($isAdmin)
+                    <span
+                        class="rounded-full bg-white px-2 py-1 text-[10px] font-semibold text-[#0e1a4a]">Admin</span>
+                @endif
+            </div>
 
             <nav class="mt-8 flex flex-col gap-1" aria-label="Main">
-                @foreach ($nav as [$label, $route, $icon, $patterns, $badge])
+                @foreach ($nav as [$label, $href, $icon, $patterns, $badge])
                     @php $active = request()->routeIs(...$patterns); @endphp
-                    <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif
+                    <a href="{{ $href }}" @if ($active) aria-current="page" @endif
                         class="flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px] leading-tight {{ $active ? 'bg-[#2146d0] font-medium text-white' : 'text-white/75 hover:bg-white/5 hover:text-white' }}">
                         <x-icon :name="$icon" />
                         <span class="flex-1">{{ $label }}</span>
                         @if ($badge > 0)
                             <span
                                 class="grid min-w-5 place-items-center rounded-full bg-white px-1.5 text-xs font-semibold leading-5 text-[#0e1a4a]"
-                                title="{{ $badge }} pending {{ \Illuminate\Support\Str::plural('request', $badge) }}">{{ $badge > 99 ? '99+' : $badge }}</span>
+                                title="{{ $badge }} pending {{ \Illuminate\Support\Str::plural($label === 'Reports' ? 'report' : 'request', $badge) }}">{{ $badge > 99 ? '99+' : $badge }}</span>
                         @endif
                     </a>
                 @endforeach
@@ -124,18 +127,17 @@
 
         <div class="flex min-w-0 flex-1 flex-col">
 
-            {{-- ============ Top bar (desktop) ============ --}}
-            @if ($isAdmin)
-                <header class="hidden h-16 shrink-0 items-center gap-4 border-b border-[#e2e5ee] bg-white px-10 lg:flex">
-                    <p class="text-sm font-medium text-[#5b6478]">Admin console</p>
-                </header>
-            @endif
-
             {{-- ============ Top bar (mobile) ============ --}}
             <header class="sticky top-0 z-30 border-b border-[#e2e5ee] bg-white lg:hidden">
                 <div class="flex items-center justify-between gap-3 px-4 py-3">
-                    <a href="{{ $isAdmin ? route('admin.dashboard') : route('home') }}"
-                        aria-label="Circlo home"><x-logo /></a>
+                    <div class="flex items-center gap-2">
+                        <a href="{{ $isAdmin ? route('admin.dashboard') : route('home') }}"
+                            aria-label="Circlo home"><x-logo /></a>
+                        @if ($isAdmin)
+                            <span
+                                class="rounded-full bg-[#0e1a4a] px-2 py-1 text-[10px] font-semibold text-white">Admin</span>
+                        @endif
+                    </div>
 
                     <details class="relative">
                         <summary
@@ -151,8 +153,8 @@
                             class="absolute right-0 mt-2 w-60 rounded-[10px] border border-[#e2e5ee] bg-white py-1 text-sm shadow-lg">
                             <p class="truncate px-4 py-2 font-medium">{{ $user->name }}</p>
                             @if ($isAdmin)
-                                @foreach ($nav as [$label, $route])
-                                    <a href="{{ route($route) }}"
+                                @foreach ($nav as [$label, $href])
+                                    <a href="{{ $href }}"
                                         class="block px-4 py-2.5 hover:bg-[#f4f5f8]">{{ $label }}</a>
                                 @endforeach
                             @else
@@ -185,9 +187,9 @@
     @unless ($isAdmin)
         <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#e2e5ee] bg-white lg:hidden"
             aria-label="Main">
-            @foreach (array_slice($nav, 0, 5) as $i => [$label, $route, $icon, $patterns, $badge])
+            @foreach (array_slice($nav, 0, 5) as $i => [$label, $href, $icon, $patterns, $badge])
                 @php $active = request()->routeIs(...$patterns); @endphp
-                <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif
+                <a href="{{ $href }}" @if ($active) aria-current="page" @endif
                     class="relative flex flex-col items-center gap-1 py-2.5 text-[11px] {{ $active ? 'font-medium text-[#2146d0]' : 'text-[#5b6478]' }}">
                     <span class="relative">
                         <x-icon :name="$icon" class="size-5" />

@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class AdminCategoryController extends Controller
 {
     // UI-23 Category Management
-    public function index()
+    public function index(): View
     {
         $categories = DB::table('categories')
             ->leftJoin('item_listings', 'item_listings.category_id', '=', 'categories.id')
@@ -22,7 +24,7 @@ class AdminCategoryController extends Controller
         return view('admin.categories.index', compact('categories'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);
 
@@ -38,12 +40,12 @@ class AdminCategoryController extends Controller
         return redirect()->route('admin.categories.index')->with('success', 'Category added.');
     }
 
-    public function update(Request $request, int $category)
+    public function update(Request $request, int $category): RedirectResponse
     {
         $data = $this->validated($request);
 
         if ($this->nameTaken($data['category_name'], $category)) {
-            return back()->withErrors(['category_name' => 'A category with this name already exists.']);
+            return back()->withInput()->withErrors(['category_name' => 'A category with this name already exists.']);
         }
 
         DB::table('categories')->where('id', $category)->update([
@@ -54,7 +56,7 @@ class AdminCategoryController extends Controller
         return redirect()->route('admin.categories.index')->with('success', 'Category updated.');
     }
 
-    public function destroy(int $category)
+    public function destroy(int $category): RedirectResponse
     {
         $inUse = DB::table('item_listings')->where('category_id', $category)->exists();
 
