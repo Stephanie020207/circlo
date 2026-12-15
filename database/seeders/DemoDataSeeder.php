@@ -2,16 +2,18 @@
 
 namespace Database\Seeders;
 
-use App\Models\ItemListing;
-use App\Models\ListingType;
 use App\Models\Category;
+use App\Models\ItemListing;
+use App\Models\ListingPhoto;
+use App\Models\ListingType;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 /**
- * Mock data for Circlo. Safe to run more than once (it skips rows that already exist).
+ * Mock data for Circlo. Safe to rerun; seeded placeholder photos are upgraded without replacing uploads.
  *
  *   php artisan db:seed --class=DemoDataSeeder
  *
@@ -40,14 +42,14 @@ class DemoDataSeeder extends Seeder
 
         $users = [
             // email => [name, student_id, role]
-            'admin@circlo.test'  => ['Rina Admin', null, 'admin'],
-            'alya@student.test'  => ['Alya Putri', '5026240001', 'student'],
-            'budi@student.test'  => ['Budi Santoso', '5026240002', 'student'],
-            'dewi@student.test'  => ['Dewi Lestari', '5026240003', 'student'],
+            'admin@circlo.test' => ['Rina Admin', null, 'admin'],
+            'alya@student.test' => ['Alya Putri', '5026240001', 'student'],
+            'budi@student.test' => ['Budi Santoso', '5026240002', 'student'],
+            'dewi@student.test' => ['Dewi Lestari', '5026240003', 'student'],
             'rizky@student.test' => ['Rizky Aditya', '5026240004', 'student'],
-            'sari@student.test'  => ['Sari Maharani', '5026240005', 'student'],
-            'andi@student.test'  => ['Andi Pratama', '5026240006', 'student'],
-            'tono@student.test'  => ['Tono Wijaya', '5026240007', 'student'],
+            'sari@student.test' => ['Sari Maharani', '5026240005', 'student'],
+            'andi@student.test' => ['Andi Pratama', '5026240006', 'student'],
+            'tono@student.test' => ['Tono Wijaya', '5026240007', 'student'],
         ];
 
         $ids = [];
@@ -64,24 +66,24 @@ class DemoDataSeeder extends Seeder
             $ids[$email] = $user->id;
         }
 
-        // owner email, item name, category, type, condition, price per day, pickup, availability, description
+        // owner email, item name, category, type, condition, price per day, pickup, availability, description, photo file
         $items = [
-            ['budi@student.test',  'Macbook Air M1', 'Electronics', 'Renting', 'Like new', 50000, 'Campus Library', 'Available', '8GB RAM, 256GB SSD. Comes with charger and sleeve. Great for design and coding classes.'],
-            ['dewi@student.test',  'Textbook Calculus', 'Books', 'Lending', 'Good', 0, 'Faculty of Mathematics lobby', 'Available', 'Calculus textbook, 8th edition. A few pencil notes inside, nothing that gets in the way.'],
-            ['rizky@student.test', 'Canon EOS Camera', 'Electronics', 'Renting', 'Good', 75000, 'Department building lobby', 'Booked', 'DSLR with 18-55mm lens, battery, and a camera bag. Please handle with care.'],
-            ['sari@student.test',  'Camping Tent (4 persons)', 'Equipment', 'Renting', 'Good', 40000, 'Dormitory gate', 'Available', 'Waterproof dome tent, easy to set up. Poles and pegs included.'],
-            ['andi@student.test',  'Jacket Hoodie', 'Fashion', 'Sharing', 'Like new', 0, 'Student center', 'Available', 'Size L hoodie, warm and clean. Free to borrow for events or cold lab days.'],
-            ['tono@student.test',  'Road Bike', 'Sports', 'Renting', 'Fair', 60000, 'Sports hall parking', 'Booked', '21-speed road bike. Brakes recently serviced. Helmet not included.'],
-            ['dewi@student.test',  'Scientific Calculator Casio fx-991', 'Electronics', 'Lending', 'Good', 0, 'Campus Library', 'Available', 'Allowed in most exams. Batteries are fresh.'],
-            ['sari@student.test',  'Formal Blazer (size M)', 'Fashion', 'Renting', 'Like new', 25000, 'Student center', 'Available', 'Black blazer, perfect for presentations, interviews, and formal events.'],
-            ['andi@student.test',  'Badminton Racket Set', 'Sports', 'Lending', 'Good', 0, 'Sports hall', 'Available', 'Two rackets and three shuttlecocks.'],
-            ['budi@student.test',  'Data Structures Textbook', 'Books', 'Sharing', 'Good', 0, 'Faculty lobby', 'Available', 'Free to borrow. Please return it before the semester ends.'],
-            ['rizky@student.test', 'Portable Projector', 'Electronics', 'Renting', 'Like new', 80000, 'Department office', 'Available', 'Mini HDMI projector with a small tripod. Handy for group presentations.'],
-            ['alya@student.test',  'Phone Tripod', 'Equipment', 'Lending', 'Like new', 0, 'Campus Library', 'Available', 'Adjustable tripod with a Bluetooth shutter remote.'],
-            ['alya@student.test',  'Yoga Mat', 'Sports', 'Sharing', 'New', 0, 'Campus Library', 'Available', 'Never used. Free to borrow.'],
+            ['budi@student.test',  'Macbook Air M1', 'Electronics', 'Renting', 'Like new', 50000, 'Campus Library', 'Available', '8GB RAM, 256GB SSD. Comes with charger and sleeve. Great for design and coding classes.', 'macbook-air-m1.jpg'],
+            ['dewi@student.test',  'Textbook Calculus', 'Books', 'Lending', 'Good', 0, 'Faculty of Mathematics lobby', 'Available', 'Calculus textbook, 8th edition. A few pencil notes inside, nothing that gets in the way.', 'textbook-calculus.jpg'],
+            ['rizky@student.test', 'Canon EOS Camera', 'Electronics', 'Renting', 'Good', 75000, 'Department building lobby', 'Booked', 'DSLR with 18-55mm lens, battery, and a camera bag. Please handle with care.', 'canon-eos-camera.jpg'],
+            ['sari@student.test',  'Camping Tent (4 persons)', 'Equipment', 'Renting', 'Good', 40000, 'Dormitory gate', 'Available', 'Waterproof dome tent, easy to set up. Poles and pegs included.', 'camping-tent.jpg'],
+            ['andi@student.test',  'Jacket Hoodie', 'Fashion', 'Sharing', 'Like new', 0, 'Student center', 'Available', 'Size L hoodie, warm and clean. Free to borrow for events or cold lab days.', 'jacket-hoodie.jpg'],
+            ['tono@student.test',  'Road Bike', 'Sports', 'Renting', 'Fair', 60000, 'Sports hall parking', 'Booked', '21-speed road bike. Brakes recently serviced. Helmet not included.', 'road-bike.jpg'],
+            ['dewi@student.test',  'Scientific Calculator Casio fx-991', 'Electronics', 'Lending', 'Good', 0, 'Campus Library', 'Available', 'Allowed in most exams. Batteries are fresh.', 'casio-calculator.jpg'],
+            ['sari@student.test',  'Formal Blazer (size M)', 'Fashion', 'Renting', 'Like new', 25000, 'Student center', 'Available', 'Black blazer, perfect for presentations, interviews, and formal events.', 'formal-blazer.jpg'],
+            ['andi@student.test',  'Badminton Racket Set', 'Sports', 'Lending', 'Good', 0, 'Sports hall', 'Available', 'Two rackets and three shuttlecocks.', 'badminton-racket-set.jpg'],
+            ['budi@student.test',  'Data Structures Textbook', 'Books', 'Sharing', 'Good', 0, 'Faculty lobby', 'Available', 'Free to borrow. Please return it before the semester ends.', 'data-structures-textbook.jpg'],
+            ['rizky@student.test', 'Portable Projector', 'Electronics', 'Renting', 'Like new', 80000, 'Department office', 'Available', 'Mini HDMI projector with a small tripod. Handy for group presentations.', 'portable-projector.jpg'],
+            ['alya@student.test',  'Phone Tripod', 'Equipment', 'Lending', 'Like new', 0, 'Campus Library', 'Available', 'Adjustable tripod with a Bluetooth shutter remote.', 'phone-tripod.jpg'],
+            ['alya@student.test',  'Yoga Mat', 'Sports', 'Sharing', 'New', 0, 'Campus Library', 'Available', 'Never used. Free to borrow.', 'yoga-mat.jpg'],
         ];
 
-        foreach ($items as $i => [$email, $name, $category, $type, $condition, $price, $pickup, $availability, $description]) {
+        foreach ($items as $i => [$email, $name, $category, $type, $condition, $price, $pickup, $availability, $description, $photoFile]) {
             $listing = ItemListing::where('owner_id', $ids[$email])->where('item_name', $name)->first()
                 ?? ItemListing::forceCreate([
                     'owner_id' => $ids[$email],
@@ -96,8 +98,28 @@ class DemoDataSeeder extends Seeder
                     'listing_status' => 'Published',
                 ]);
 
-            if ($this->withPhotos && ! $listing->photos()->exists()) {
-                $this->addPhoto($listing, $this->photoColors[$i % count($this->photoColors)]);
+            if ($this->withPhotos) {
+                $photoPath = database_path('seeders/demo-photos/'.$photoFile);
+                $existingPhotos = $listing->photos()->get();
+
+                if ($existingPhotos->isEmpty()) {
+                    $photoBytes = is_file($photoPath)
+                        ? $this->loadPhoto($photoPath)
+                        : $this->placeholderPhotoBytes($i);
+
+                    $this->addPhoto($listing, $photoBytes);
+                } elseif (is_file($photoPath) && $existingPhotos->every(function (ListingPhoto $photo): bool {
+                    $photoBytes = $this->readStoredPhoto($photo->photo);
+
+                    return $photoBytes !== null && $this->isPlaceholderPhoto($photoBytes);
+                })) {
+                    $photoBytes = $this->loadPhoto($photoPath);
+
+                    DB::transaction(function () use ($listing, $photoBytes): void {
+                        $listing->photos()->delete();
+                        $this->addPhoto($listing, $photoBytes);
+                    });
+                }
             }
         }
     }
@@ -113,15 +135,87 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    // photo is a bytea column, so the image is passed as a stream
-    private function addPhoto(ItemListing $listing, string $base64): void
+    private function addPhoto(ItemListing $listing, string $photoBytes): void
     {
         $stream = fopen('php://memory', 'r+b');
-        fwrite($stream, base64_decode($base64));
-        rewind($stream);
 
-        $listing->photos()->create(['photo' => $stream]);
+        if ($stream === false) {
+            throw new RuntimeException('Unable to create an image stream for a demo listing.');
+        }
 
-        fclose($stream);
+        try {
+            if (fwrite($stream, $photoBytes) !== strlen($photoBytes) || ! rewind($stream)) {
+                throw new RuntimeException('Unable to prepare image bytes for a demo listing.');
+            }
+
+            $listing->photos()->create(['photo' => $stream]);
+        } finally {
+            fclose($stream);
+        }
+    }
+
+    private function loadPhoto(string $path): string
+    {
+        $photoBytes = file_get_contents($path);
+
+        if ($photoBytes === false || $photoBytes === '') {
+            throw new RuntimeException("Unable to read demo photo: {$path}");
+        }
+
+        return $photoBytes;
+    }
+
+    private function placeholderPhotoBytes(int $index): string
+    {
+        return $this->decodePlaceholderPhoto($this->photoColors[$index % count($this->photoColors)]);
+    }
+
+    private function isPlaceholderPhoto(string $photoBytes): bool
+    {
+        if (strlen($photoBytes) >= 1024) {
+            return false;
+        }
+
+        foreach ($this->photoColors as $photoColor) {
+            if (hash_equals($this->decodePlaceholderPhoto($photoColor), $photoBytes)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function decodePlaceholderPhoto(string $base64): string
+    {
+        $photoBytes = base64_decode($base64, true);
+
+        if ($photoBytes === false) {
+            throw new RuntimeException('Unable to decode a demo placeholder image.');
+        }
+
+        return $photoBytes;
+    }
+
+    private function readStoredPhoto(mixed $photo): ?string
+    {
+        if (is_string($photo)) {
+            return $photo;
+        }
+
+        if (! is_resource($photo)) {
+            return null;
+        }
+
+        if (! rewind($photo)) {
+            throw new RuntimeException('Unable to read an existing listing photo stream.');
+        }
+
+        $photoBytes = stream_get_contents($photo);
+
+        if ($photoBytes === false) {
+            throw new RuntimeException('Unable to read an existing listing photo stream.');
+        }
+
+        return $photoBytes;
     }
 }

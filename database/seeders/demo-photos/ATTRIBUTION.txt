@@ -1,0 +1,75 @@
+Demo listing photo attributions
+==============================
+
+These are openly licensed stock photographs, not AI-generated images. Each
+photo was cropped/resized to 1600x1200 and JPEG-compressed for the demo.
+The same assets are copied into public/images/landing/ and public/images/auth/
+for the landing and authentication pages; the credits below also cover those
+copies.
+
+macbook-air-m1.jpg
+  "overhead shot open MacBook white" - Rawpixel
+  CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://www.rawpixel.com/image/3297954/free-photo-image-mac-apple-images-photos-black-white
+
+textbook-calculus.jpg
+  "Two parallel stacks of books on blue background" - Horia Varlan
+  CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+  Source: https://www.flickr.com/photos/10361931@N06/4263328317
+
+canon-eos-camera.jpg
+  "Canon 450D" - vsduran
+  CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+  Source: https://www.flickr.com/photos/45281274@N07/4502313703
+
+camping-tent.jpg
+  "Tents and Bicycles" - shirokazan
+  CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+  Source: https://www.flickr.com/photos/11302107@N05/4826077257
+
+jacket-hoodie.jpg
+  "Navy hoodie" - IngaMun
+  CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+  Source: https://www.flickr.com/photos/89181244@N00/979878994
+
+road-bike.jpg
+  "Black bike sits dark brick" - Rawpixel
+  CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://www.rawpixel.com/image/3302831/free-photo-image-bicycle-mountain-bike
+
+casio-calculator.jpg
+  "Scientific calculator" - Corn cheese
+  CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+  Source: https://commons.wikimedia.org/wiki/File:Scientific_calculator.jpg
+
+formal-blazer.jpg
+  "Canali Jackets" - Menswear Market
+  CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+  Source: https://www.flickr.com/photos/85546319@N04/19641886111
+
+badminton-racket-set.jpg
+  "Free badminton racket shuttlecock image" - Rawpixel
+  CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://www.rawpixel.com/image/5922637/photo-image-public-domain-shadow-blue
+
+data-structures-textbook.jpg
+  "Ledgers made at Cowans, Edinburgh" - Edinburgh City of Print
+  CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+  Source: https://www.flickr.com/photos/30239838@N04/4203790938
+
+portable-projector.jpg
+  "Seeser front view" - Osakapro
+  CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Seeser_front_view.jpg
+
+phone-tripod.jpg
+  "Clamp Lumia 820 + Flexible Octopus Tripod..." - qubodup
+  CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+  Source: https://www.flickr.com/photos/21051491@N02/10486664505
+
+yoga-mat.jpg
+  "Rolled tied teal yoga mat" - Rawpixel
+  CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+  Source: https://www.rawpixel.com/image/11524307/rolled-and-tied-teal-yoga-mat
+
+The CC BY-SA images remain under their original share-alike licenses.
