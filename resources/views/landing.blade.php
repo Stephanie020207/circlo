@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Circlo - Borrow. Share. Make it count.</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/circlo.svg') }}">
     <meta name="description"
         content="Borrow, lend and rent books, gadgets, sports gear and more from fellow ITS students.">
     <link rel="preconnect" href="https://fonts.bunny.net">

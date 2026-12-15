@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f3f7fc">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/circlo.svg') }}">
     <meta name="description" content="Edit your Circlo listing.">
     <title>Edit Item — Circlo</title>
     <style>
